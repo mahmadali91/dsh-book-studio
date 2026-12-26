@@ -1,0 +1,94 @@
+{
+  "name": "dsh-audiobook",
+  "version": "0.8.1",
+  "description": "Turn any book into an audiobook in DSH: search public-domain libraries or import EPUB / PDF / TXT, listen, download as MP3 with subtitles, voice-note your thoughts and discuss with AI. · 搜书听：搜书、听书、转 MP3 下载、语音记心得。",
+  "keywords": [
+    "dsh-plugin",
+    "dsh-plugins",
+    "dsh",
+    "deepseek-harness",
+    "deepseek-harness-plugin",
+    "deepseek",
+    "cordis",
+    "audiobook",
+    "read-aloud",
+    "text-to-speech",
+    "tts",
+    "ebook",
+    "epub",
+    "pdf",
+    "txt",
+    "book-reader",
+    "edge-tts",
+    "kokoro",
+    "sherpa-onnx",
+    "听书",
+    "有声书",
+    "朗读",
+    "搜书听",
+    "tingshu",
+    "gutenberg",
+    "wikisource",
+    "public-domain",
+    "搜书",
+    "internet-archive",
+    "standard-ebooks",
+    "reading-notes",
+    "voice-notes",
+    "speech-to-text",
+    "读书笔记",
+    "读书心得",
+    "mp3",
+    "export",
+    "lrc",
+    "subtitles",
+    "文本转音频"
+  ],
+  "license": "MIT",
+  "author": "AIcivilization",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AIcivilization/dsh-audiobook.git"
+  },
+  "homepage": "https://github.com/AIcivilization/dsh-audiobook#readme",
+  "bugs": {
+    "url": "https://github.com/AIcivilization/dsh-audiobook/issues"
+  },
+  "type": "module",
+  "main": "./plugin/index.js",
+  "exports": {
+    ".": "./plugin/index.js",
+    "./client": "./plugin/client.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "dsh-audiobook": "bin/dsh-audiobook.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "plugin",
+    "python",
+    "web",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "sherpa-onnx-node": "1.13.8",
+    "unpdf": "1.9.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./plugin/cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  }
+}

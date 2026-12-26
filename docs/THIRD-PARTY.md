@@ -1,17 +1,24 @@
 # Сторонние компоненты
 
-## dsh-audiobook 0.8.1
+## dsh-audiobook 0.8.1 (адаптированная встроенная копия)
 
 - Автор: AIcivilization.
 - Исходный код: https://github.com/AIcivilization/dsh-audiobook
 - npm: https://www.npmjs.com/package/dsh-audiobook
 - Лицензия: MIT, Copyright (c) 2026 AIcivilization — полный текст в [docs/licenses/dsh-audiobook.txt](licenses/dsh-audiobook.txt).
 
-Book Studio 4.0 использует пакет `dsh-audiobook@0.8.1` как runtime-зависимость: его Host-плагин запускается из `apply` Book Studio и регистрирует чтение, поиск, импорт, экспорт MP3, заметки, API-маршруты `/api-dsh-audiobook/*` и инструменты `audiobook_*`. Файл `client.js` Book Studio — адаптированная копия клиентского бандла dsh-audiobook 0.8.1: изменён только идентификатор модуля `window.__ModuleLoader__` и имя экспортируемого плагина (`dsh-book-studio`), чтобы панель «搜书听» и раздел настроек загружались как часть единого плагина Book Studio. Остальной код аудиомодуля не копируется в репозиторий: он устанавливается из npm вместе с зависимостями `sherpa-onnx-node` и `unpdf` по их собственным лицензиям.
+Book Studio 4.1 содержит адаптированную копию `dsh-audiobook@0.8.1` в `vendor/dsh-audiobook/`: Host-код (`plugin/index.js`, `lib/`), веб-панель (`web/`), Python-компоненты и CLI-исходники. Копия нужна, чтобы локализовать интерфейс и управлять интеграцией как частью одного плагина. Исходная лицензия MIT сохранена в `vendor/dsh-audiobook/LICENSE`.
 
-### Что унаследовано от dsh-audiobook
+### Что изменено в копии Book Studio
 
-Поиск в публичных библиотеках (Project Gutenberg, Wikisource, Internet Archive, Standard Ebooks, OPDS), импорт EPUB/PDF/TXT/DOCX/Markdown/HTML/RTF, компоненты озвучки и голосовые модели, ASR-заметки, генерация MP3/LRC/SRT, сервер `/api-dsh-audiobook`, боковая панель и раздел настроек. Авторские права и лицензия на эти части принадлежат AIcivilization; адаптация Book Studio не меняет их лицензию.
+- `plugin/index.js` подключён из `index.js` Book Studio; старые кнопки и API самообновления/самоудаления пакета `dsh-audiobook` удалены — обновлением и удалением управляет только Book Studio в DSH.
+- `plugin/client.js` перенесён в `client.js` Book Studio: ModuleLoader id/name равен `dsh-book-studio`, добавлены словари ru/en/zh для DSH-интерфейса и языка текущей локали, iframe получает `?lang=<язык DSH>`; меню самообновления upstream убрано.
+- В `web/` добавлены `i18n.js`, `i18n-data.js` и локализованные подписи: русский, английский и исходный китайский. Интерфейс читает язык DSH из query-параметра, переводит только UI (текст книг, названия, цитаты, заметки и ответы AI не изменяются); `talk.js` форматирует даты по правилам выбранного языка.
+- Статические маршруты `/api-dsh-audiobook/i18n*.js` добавлены в `lib/server.js`; остальные API, плеер, источники, заметки, TTS и экспорт сохранены.
+
+### Зависимости встроенного аудиомодуля
+
+`sherpa-onnx-node 1.13.8` и `unpdf 1.9.1` теперь прямые зависимости Book Studio (как и в dsh-audiobook); `sherpa-onnx-darwin-arm64` ставится как платформенный optional-пакет. Авторские права на исходный аудиокод принадлежат AIcivilization; адаптация Book Studio не меняет лицензию MIT.
 
 ## Mermaid 13.0.0
 

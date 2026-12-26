@@ -4,7 +4,7 @@
 
 - **Book Studio** — лицензия MIT, см. [LICENSE](../LICENSE).
 - **Mermaid 13.0.0** в `vendor/mermaid/` — MIT, см. [vendor/mermaid/LICENSE](../vendor/mermaid/LICENSE). Библиотека используется для локального рендера SVG/PNG.
-- **dsh-audiobook 0.8.1** — MIT, Copyright (c) 2026 AIcivilization; используется как зависимость, а клиентский бандл `client.js` адаптирован из неё. См. [сторонние компоненты](THIRD-PARTY.md).
+- **dsh-audiobook 0.8.1** — MIT, Copyright (c) 2026 AIcivilization; адаптированная встроенная копия лежит в `vendor/dsh-audiobook/`, клиентский бандл `client.js` также адаптирован из неё. См. [сторонние компоненты](THIRD-PARTY.md).
 - **epub2 4.0.0** — ISC; устанавливается из npm как зависимость и не копируется в репозиторий. Остальные зависимости — по своим лицензиям из `package-lock.json`.
 
 ## Скриншоты и демонстрационные материалы

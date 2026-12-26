@@ -28,7 +28,7 @@ import { LANGUAGES } from './scripts/languages.mjs';
 import { finalizeFile, parseCli } from './scripts/finalize.mjs';
 import { renderMermaidFile } from './scripts/render-mermaid.mjs';
 import { importEpub, parseEpubImportCli } from './scripts/epub-import.mjs';
-import { apply as applyAudiobook } from 'dsh-audiobook';
+import { apply as applyAudiobook } from './vendor/dsh-audiobook/plugin/index.js';
 
 export const name = 'book-studio';
 export const inject = ['commands'];

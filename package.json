@@ -1,7 +1,7 @@
 {
   "name": "dsh-book-studio",
-  "version": "4.0.0",
-  "description": "Book Studio 4.0 — books + audiobooks inside DeepSeek Harness: genre-themed mindmap, comic, onepager, flashcards, weekplan, quiz, clickable overview, deep notes, translation and EPUB import, plus audiobook search, import, read-aloud sidebar, MP3 export with subtitles, voice notes and audiobook tools (dsh-audiobook integration).",
+  "version": "4.1.0",
+  "description": "Book Studio 4.1 — books + audiobooks inside DeepSeek Harness: genre-themed mindmap, comic, onepager, flashcards, weekplan, quiz, clickable overview, deep notes, translation and EPUB import, plus audiobook search, import, read-aloud sidebar, MP3 export with subtitles, voice notes and localized audiobook tools (Russian, English, Chinese; based on dsh-audiobook 0.8.1).",
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -85,7 +85,8 @@
     "access": "public"
   },
   "dependencies": {
-    "dsh-audiobook": "0.8.1",
-    "epub2": "^4.0.0"
+    "epub2": "^4.0.0",
+    "sherpa-onnx-node": "1.13.8",
+    "unpdf": "1.9.1"
   }
 }
