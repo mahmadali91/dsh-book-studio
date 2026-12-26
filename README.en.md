@@ -1,8 +1,26 @@
 # Book Studio · dsh-book-studio 3.2
 
+![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 52 passed](https://img.shields.io/badge/tests-52%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
+
 [Русский](README.md) · **English** · [中文](README.zh.md)
 
 A universal DeepSeek Harness plugin for working with a book: an idea map, comic, one-page plan, flashcards, weekly plan, quiz, evidence-based Obsidian notes, book translation, EPUB parsing with formulas/diagrams/images, local export without external API keys — and one /bookall command that runs the whole cycle.
+
+## Gallery
+
+![Book Studio complete pack overview: six materials, flashcards, quiz and deep analysis](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/overview.webp)
+
+| Idea map | Spaced-repetition cards |
+|:---:|:---:|
+| ![Idea map with branches, points, examples and practices](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/mindmap.webp) | ![A flashcard with spaced repetition controls](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/flashcards.webp) |
+| **Quiz** | **Mermaid diagram of the deep analysis** |
+| ![Quiz with answer options and score](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/quiz.webp) | ![Mermaid knowledge map of the book](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/mermaid-map.webp) |
+
+**EPUB visuals: formulas, SVG diagrams and charts** — after `/bookimport` and in `/bookdeep`:
+
+![EPUB source visuals gallery: MathML formulas, an SVG diagram, images and a revenue chart](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/epub-visuals.webp)
+
+*All screenshots are our own generated artifacts and plugin layout, not scans or illustrations from books. [Full gallery](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/GALLERY.md) · [Copyright and licences](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/COPYRIGHTS.md).*
 
 ## Requirements
 
@@ -147,3 +165,7 @@ node --test tests/*.test.mjs
 ```
 
 Files: index.js (commands), prompts.js (tasks), scripts/ (finalize, scaffold, deep, translate, epub-import, render-mermaid, languages), templates/ (HTML and Markdown), vendor/mermaid/ (MIT, Mermaid 13.0.0), tests/. License: MIT, see LICENSE.
+
+## License and copyright
+
+Book Studio code is MIT (see LICENSE); Mermaid is MIT. Screenshots and examples are our own generated materials; no source books, scans or third-party illustrations are distributed. Details: [Copyright and licences](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/COPYRIGHTS.md).

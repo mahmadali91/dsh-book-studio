@@ -1,8 +1,30 @@
 # Книжная мастерская · Book Studio 3.2
 
+[![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e)](https://www.npmjs.com/package/dsh-book-studio)
+[![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square)](https://github.com/mahmadali91/dsh-book-studio/blob/main/LICENSE)
+[![tests: 52 passed](https://img.shields.io/badge/tests-52%20passed-0f766e?style=flat-square)](#разработка-и-тесты)
+[![DeepSeek Harness](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)](https://www.npmjs.com/package/dsh-book-studio)
+
 **Русский** · [English](README.en.md) · [中文](README.zh.md)
 
 Универсальный DSH-плагин для работы с книгой: карта идей, комикс, одностраничник, карточки, недельный план, викторина, глубокий доказательный разбор для Obsidian, перевод на пять языков, разбор EPUB с формулами, схемами и иллюстрациями, локальный экспорт без внешних API — и одна команда /bookall, запускающая весь цикл.
+
+
+## Галерея
+
+![Обзор полного комплекта Book Studio: шесть материалов, карточки, викторина и глубокий разбор](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/overview.webp)
+
+| Карта идей | Карточки для повторения |
+|:---:|:---:|
+| ![Карта идей с ветвями, тезисами, примерами и практиками](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/mindmap.webp) | ![Карточка для повторения с интервальным повторением](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/flashcards.webp) |
+| **Викторина** | **Mermaid-схема глубокого разбора** |
+| ![Викторина с вариантами ответа и счётчиком](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/quiz.webp) | ![Mermaid-схема глубокого разбора книги](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/mermaid-map.webp) |
+
+**EPUB-визуалы: формулы, SVG-схемы и графики** — после `/bookimport` и в `/bookdeep`:
+
+![Галерея исходных визуалов EPUB: MathML-формулы, SVG-схема, иллюстрации и график выручки](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/epub-visuals.webp)
+
+*Все скриншоты — собственные сгенерированные материалы и вёрстка плагина, не сканы и не иллюстрации из книг. [Полная галерея](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/GALLERY.md) · [Авторские права и лицензии](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/COPYRIGHTS.md).*
 
 ## Что умеет
 
@@ -189,4 +211,6 @@ node --test tests/*.test.mjs      # 52 теста
 
 Структура пакета: index.js (команды и обработчики), prompts.js (задания), scripts/ (finalize, scaffold, deep, translate, epub-import, render-mermaid, languages), templates/ (HTML и Markdown), vendor/mermaid/ (mermaid.min.js 13.0.0, MIT), tests/.
 
-Лицензия MIT — см. LICENSE.
+## Лицензия и авторские права
+
+Код Book Studio — MIT, см. [LICENSE](https://github.com/mahmadali91/dsh-book-studio/blob/main/LICENSE). Mermaid — MIT. Скриншоты и примеры — наши собственные сгенерированные материалы; исходные книги, сканы и чужие иллюстрации не распространяются. Подробнее — [Авторские права и лицензии](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/COPYRIGHTS.md).

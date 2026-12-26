@@ -1,8 +1,26 @@
 # 图书工坊 · Book Studio 3.2
 
+![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 52 passed](https://img.shields.io/badge/tests-52%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
+
 [Русский](README.md) · [English](README.en.md) · **中文**
 
 面向 DeepSeek Harness 的通用书籍工具包：思维导图、漫画、一页计划、抽认卡、周计划、测验、可用于 Obsidian 的证据型深度笔记、书籍翻译、带公式/图表/图片的 EPUB 解析和本地导出。无需外部 API 密钥，并可用一条 /bookall 命令启动完整流程。
+
+## 截图
+
+![Book Studio 完整工具包总览：六种材料、抽认卡、测验与深度分析](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/overview.webp)
+
+| 思维导图 | 间隔复习卡片 |
+|:---:|:---:|
+| ![含分支、论点、例子和练习的思维导图](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/mindmap.webp) | ![带间隔复习控件的抽认卡](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/flashcards.webp) |
+| **测验** | **深度分析的 Mermaid 图** |
+| ![带选项与计分的测验](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/quiz.webp) | ![书籍知识的 Mermaid 图](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/mermaid-map.webp) |
+
+**EPUB 视觉材料：公式、SVG 图与图表**——`/bookimport` 之后以及 `/bookdeep` 中：
+
+![EPUB 原始视觉材料画廊：MathML 公式、SVG 图、图片和营收柱状图](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/epub-visuals.webp)
+
+*所有截图均为插件自身生成的成果与版面设计，不是书籍的扫描件或插图。[完整图库](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/GALLERY.md) · [版权与许可](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/COPYRIGHTS.md)。*
 
 ## 要求
 
@@ -147,3 +165,7 @@ node --test tests/*.test.mjs
 ```
 
 文件：index.js（命令）、prompts.js（任务说明）、scripts/（finalize、scaffold、deep、translate、epub-import、render-mermaid、languages）、templates/、vendor/mermaid/（MIT，Mermaid 13.0.0）、tests/。许可证：MIT，见 LICENSE。
+
+## 许可与版权
+
+Book Studio 代码采用 MIT（见 LICENSE）；Mermaid 采用 MIT。截图和示例为自身生成的成果；不分发原书、扫描件或第三方插图。详情：[版权与许可](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/COPYRIGHTS.md)。
