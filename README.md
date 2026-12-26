@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e)](https://www.npmjs.com/package/dsh-book-studio)
 [![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square)](https://github.com/mahmadali91/dsh-book-studio/blob/main/LICENSE)
-[![tests: 52 passed](https://img.shields.io/badge/tests-52%20passed-0f766e?style=flat-square)](#разработка-и-тесты)
+[![tests: 53 passed](https://img.shields.io/badge/tests-52%20passed-0f766e?style=flat-square)](#разработка-и-тесты)
 [![DeepSeek Harness](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)](https://www.npmjs.com/package/dsh-book-studio)
 
 **Русский** · [English](README.en.md) · [中文](README.zh.md)
@@ -206,7 +206,7 @@ node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
 
 ```bash
 cd plugins/dsh-book-studio
-node --test tests/*.test.mjs      # 52 теста
+node --test tests/*.test.mjs      # 53 теста
 ```
 
 Структура пакета: index.js (команды и обработчики), prompts.js (задания), scripts/ (finalize, scaffold, deep, translate, epub-import, render-mermaid, languages), templates/ (HTML и Markdown), vendor/mermaid/ (mermaid.min.js 13.0.0, MIT), tests/.

@@ -1,6 +1,6 @@
 # 图书工坊 · Book Studio 3.2
 
-![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 52 passed](https://img.shields.io/badge/tests-52%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
+![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 53 passed](https://img.shields.io/badge/tests-52%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
 
 [Русский](README.md) · [English](README.en.md) · **中文**
 
@@ -8,19 +8,9 @@
 
 ## 截图
 
-![Book Studio 完整工具包总览：六种材料、抽认卡、测验与深度分析](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/overview.webp)
+![中文版 Book Studio 总览：六种材料、深度解析与统计](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/zh/overview.webp)
 
-| 思维导图 | 间隔复习卡片 |
-|:---:|:---:|
-| ![含分支、论点、例子和练习的思维导图](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/mindmap.webp) | ![带间隔复习控件的抽认卡](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/flashcards.webp) |
-| **测验** | **深度分析的 Mermaid 图** |
-| ![带选项与计分的测验](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/quiz.webp) | ![书籍知识的 Mermaid 图](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/mermaid-map.webp) |
-
-**EPUB 视觉材料：公式、SVG 图与图表**——`/bookimport` 之后以及 `/bookdeep` 中：
-
-![EPUB 原始视觉材料画廊：MathML 公式、SVG 图、图片和营收柱状图](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/epub-visuals.webp)
-
-*所有截图均为插件自身生成的成果与版面设计，不是书籍的扫描件或插图。[完整图库](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/GALLERY.md) · [版权与许可](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/COPYRIGHTS.md)。*
+*中文版总览截图——均为插件自身生成的成果与设计，不是书籍扫描件或插图。[中文图库](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/GALLERY.zh.md) · [版权与许可](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/COPYRIGHTS.md)。*
 
 ## 要求
 
@@ -73,8 +63,8 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 
 ```text
 /bookall 书名
-/bookall книга.epub --lang en,zh
-/bookall книга.epub → 7 天内应用书中思想
+/bookall book.epub --lang en,zh
+/bookall book.epub → 7 天内应用书中思想
 ```
 
 未指定目标和期限时，默认采用“7 天内理解本书并应用主要思想”并在材料中明确标注。没有 `--lang`（或明确请求翻译）时，完整翻译不启动，以节省时间与 token；其余功能全部执行。长书会维护 `progress-all.md`，从第一个未完成的阶段继续。`/bookall` 是给助手的任务，会把现有工具依次执行；单独命令仍然可用。
@@ -84,11 +74,11 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 1. 附上书籍文件。没有文件时也可以写书名：结果会标注为“来自模型记忆，未与原文核对”。
 2. 如需理解全书，先用 `/bookdeep` 或 `/mindmap`。长文件会先建立章节索引，再每次读 1–2 章并保存中间结果。
 3. 继续使用其他命令：`/onepager` 和 `/weekplan` 需要目标和期限；`/quiz`、`/flashcards` 用于自测；`/comic` 展示关键故事。
-4. 翻译用 `/booktranslate на английский`（附文件）或语言代码 `/booktranslate en`（ru、en、zh、ar、fa）。模型会检测原语言、维护术语表，并分段翻译。
+4. 翻译用 `/booktranslate en`（附文件；语言代码可用 ru、en、zh、ar、fa）。模型会检测原语言、维护术语表，并分段翻译。
 5. HTML 用 scripts/finalize.mjs 校验并导出；深度包用 scripts/deep.mjs check，并用 scripts/render-mermaid.mjs 渲染图；翻译用 scripts/translate.mjs check。
 6. HTML 在浏览器打开，PDF/PNG 位于旁边，Markdown 包用 Obsidian 打开，CSV 导入 Anki。
 
-结果保存在工作区的 `book-studio/<slug>/` 中。示例《Выступать легко》的完整包位于 book-studio/vystupat-legko/，入口是 index.html。
+结果保存在工作区的 `book-studio/<slug>/` 中。示例《轻松演讲》的完整包位于 book-studio/vystupat-legko/，入口是 index.html。
 
 ### 带公式、图表或图片的书
 

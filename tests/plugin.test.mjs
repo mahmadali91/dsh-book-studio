@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, stat, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readFileSync, existsSync } from 'node:fs';
 
 import { apply, COMMAND_SPECS, createCommandMessage, withStudioTools, withDeepTools, withTranslateTools, withEpubTools } from '../index.js';
 import { HELP_TEXT, buildMindmapPrompt, buildBookDeepPrompt, buildBookTranslatePrompt } from '../prompts.js';
@@ -389,4 +391,23 @@ test('/bookall requires a book or attachment and never sends empty work', () => 
   const { value: v2, sent: s2 } = invocation('', [FILE_BLOCK]);
   const ok = definitions.get('bookall').handler(v2);
   assert.equal(ok.kind, 'success'); assert.equal(s2.length, 1);
+});
+
+
+test('locale meta.detail points to a language-specific one-image overview screenshot for ru/en/zh', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  for (const [lang, folder] of [['ru', ''], ['en', 'en/'], ['zh', 'zh/']]) {
+    const loc = JSON.parse(readFileSync(join(root, 'locale', lang + '.json'), 'utf8'));
+    assert.equal(loc.meta.detail, 'docs/DETAIL.' + lang + '.md');
+    const docPath = join(root, loc.meta.detail);
+    assert.ok(existsSync(docPath), 'detail doc ' + loc.meta.detail);
+    const doc = readFileSync(docPath, 'utf8').trim();
+    assert.equal((doc.match(/^!\[/gm) || []).length, 1, 'exactly one feature image for ' + lang);
+    assert.equal(doc.split('\n').filter(Boolean).length, 1, 'detail document is the single image line for ' + lang);
+    const src = doc.match(/\]\(([^)]+)\)/)[1];
+    assert.equal(src, 'screenshots/' + folder + 'overview.webp');
+    assert.ok(existsSync(join(root, 'docs', src)), 'localized screenshot exists: ' + src);
+    const readme = readFileSync(join(root, lang === 'ru' ? 'README.md' : 'README.' + lang + '.md'), 'utf8');
+    assert.ok(readme.includes('docs/screenshots/' + folder + 'overview.webp'), 'README uses language screenshot for ' + lang);
+  }
 });

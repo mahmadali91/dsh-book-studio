@@ -1,26 +1,16 @@
 # Book Studio · dsh-book-studio 3.2
 
-![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 52 passed](https://img.shields.io/badge/tests-52%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
+![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 53 passed](https://img.shields.io/badge/tests-52%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
 
 [Русский](README.md) · **English** · [中文](README.zh.md)
 
 A universal DeepSeek Harness plugin for working with a book: an idea map, comic, one-page plan, flashcards, weekly plan, quiz, evidence-based Obsidian notes, book translation, EPUB parsing with formulas/diagrams/images, local export without external API keys — and one /bookall command that runs the whole cycle.
 
-## Gallery
+## Screenshot
 
-![Book Studio complete pack overview: six materials, flashcards, quiz and deep analysis](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/overview.webp)
+![English Book Studio overview: six materials, deep analysis and statistics](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/en/overview.webp)
 
-| Idea map | Spaced-repetition cards |
-|:---:|:---:|
-| ![Idea map with branches, points, examples and practices](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/mindmap.webp) | ![A flashcard with spaced repetition controls](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/flashcards.webp) |
-| **Quiz** | **Mermaid diagram of the deep analysis** |
-| ![Quiz with answer options and score](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/quiz.webp) | ![Mermaid knowledge map of the book](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/mermaid-map.webp) |
-
-**EPUB visuals: formulas, SVG diagrams and charts** — after `/bookimport` and in `/bookdeep`:
-
-![EPUB source visuals gallery: MathML formulas, an SVG diagram, images and a revenue chart](https://raw.githubusercontent.com/mahmadali91/dsh-book-studio/main/docs/screenshots/epub-visuals.webp)
-
-*All screenshots are our own generated artifacts and plugin layout, not scans or illustrations from books. [Full gallery](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/GALLERY.md) · [Copyright and licences](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/COPYRIGHTS.md).*
+*Localized English overview — always our own generated artifacts and layout, not scans or book illustrations. [English gallery](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/GALLERY.en.md) · [Copyright and licences](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/COPYRIGHTS.md).*
 
 ## Requirements
 
@@ -84,11 +74,11 @@ Without a goal/deadline, the command assumes “understand the book and apply it
 1. Attach a book. If there is no file, name the book: results will be marked as based on the model's memory and not checked against the original.
 2. Start with `/bookdeep` or `/mindmap` to understand the book. For a long file the model indexes the chapters, reads 1–2 chapters at a time and saves intermediate results.
 3. Continue with the other commands: `/onepager` and `/weekplan` need a goal and a deadline; `/quiz` and `/flashcards` help you test yourself; `/comic` tells one key story.
-4. For translation, use `/booktranslate на английский` with a book attached, or a code: `/booktranslate en` (ru, en, zh, ar, fa). The model detects the source language, keeps a glossary and translates in chunks.
+4. For translation, use `/booktranslate en` with a book attached; the target may be any code: ru, en, zh, ar, fa. The model detects the source language, keeps a glossary and translates in chunks.
 5. HTML results are checked with scripts/finalize.mjs and exported; deep packs with scripts/deep.mjs check and Mermaid rendering; translations with scripts/translate.mjs check.
 6. Open HTML in a browser, PDF/PNG beside it, the Markdown pack in Obsidian, and CSV in Anki.
 
-The result is saved under `book-studio/<slug>/` in the current workspace. A complete example for the book "Выступать легко" is in book-studio/vystupat-legko/ (start with index.html).
+The result is saved under `book-studio/<slug>/` in the current workspace. A complete example for the book “Lend Me Your Ears” is in book-studio/vystupat-legko/ (start with index.html).
 
 ### Books with formulas, diagrams or images
 
@@ -138,7 +128,7 @@ node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
 `/bookimport` uses **epub2 4.0.0** (ISC, Node.js 22+) through `scripts/epub-import.mjs`:
 
 - extracts metadata (metadata.json, metadata.raw.json), TOC (toc.json, toc.md), manifest and chapter map (chapters.json);
-- saves chapters as source XHTML and readable .txt; formulas, diagrams and images are marked by ID: `[[Формула F-001]]`, `[[Диаграмма D-001]]`, `[[Иллюстрация I-001: caption]]`;
+- saves chapters as source XHTML and readable .txt; formulas, diagrams and images are marked by ID with the literal markers `[[Формула F-001]]`, `[[Диаграмма D-001]]`, `[[Иллюстрация I-001: caption]]`;
 - collects MathML formulas (formulas.json: mathml, readable text, TeX annotation when present, context), inline SVG diagrams (diagrams.json, assets/diagrams/), images (images.json, assets/images/), captions and chapters;
 - builds a self-contained `visuals.html` gallery: MathML formulas rendered, SVG diagrams and images embedded; it can be opened in a browser or printed;
 - `deep/visuals.md` is the semantic digest of key visuals: ID, chapter, what is shown, symbols, takeaway, link to the book thesis.

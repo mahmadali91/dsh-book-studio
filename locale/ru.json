@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Книжная мастерская",
-    "description": "Book Studio 3.2 — универсальный разбор книги: /bookall (полный цикл), /mindmap, /comic, /onepager, /flashcards, /weekplan, /quiz, /bookdeep, /booktranslate, /bookimport, /bookexport и /bookhelp. HTML-шаблоны, автопроверка, PNG/PDF, доказательный разбор для Obsidian с Mermaid, переводы ru/en/zh/ar/fa, 30–36 карточек с интервальным повторением, викторины. /bookimport через epub2 извлекает метаданные, оглавление, главы, формулы MathML, SVG-схемы, изображения и подписи, строит галерею visuals.html; /bookdeep объясняет ключевые визуалы в deep/visuals.md. Языки документации и метаданных: русский, английский, китайский. Нужны Node.js 22+ и Chrome для экспорта."
+    "description": "Book Studio 3.2 — универсальный разбор книги: /bookall (полный цикл), /mindmap, /comic, /onepager, /flashcards, /weekplan, /quiz, /bookdeep, /booktranslate, /bookimport, /bookexport и /bookhelp. HTML-шаблоны, автопроверка, PNG/PDF, доказательный разбор для Obsidian с Mermaid, переводы ru/en/zh/ar/fa, 30–36 карточек с интервальным повторением, викторины. /bookimport через epub2 извлекает метаданные, оглавление, главы, формулы MathML, SVG-схемы, изображения и подписи, строит галерею visuals.html; /bookdeep объясняет ключевые визуалы в deep/visuals.md. Языки документации и метаданных: русский, английский, китайский. Нужны Node.js 22+ и Chrome для экспорта.",
+    "detail": "docs/DETAIL.ru.md"
   }
 }

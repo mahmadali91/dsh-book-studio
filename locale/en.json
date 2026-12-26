@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Book studio",
-    "description": "Book Studio 3.2 — a universal book toolkit: /bookall (full cycle), /mindmap, /comic, /onepager, /flashcards, /weekplan, /quiz, /bookdeep, /booktranslate, /bookimport, /bookexport and /bookhelp. Includes HTML templates, automatic validation, PNG/PDF export, evidence-based Obsidian notes with Mermaid, translation for Russian, English, Chinese, Arabic and Persian, 30–36 flashcards with local spaced repetition, and quizzes. /bookimport uses epub2 to extract metadata, TOC, chapters, MathML formulas, inline SVG diagrams, images and captions, and builds a visuals.html gallery; /bookdeep explains key visuals in deep/visuals.md. Documentation and metadata are available in Russian, English and Chinese. Requires Node.js 22+ and Chrome for export."
+    "description": "Book Studio 3.2 — a universal book toolkit: /bookall (full cycle), /mindmap, /comic, /onepager, /flashcards, /weekplan, /quiz, /bookdeep, /booktranslate, /bookimport, /bookexport and /bookhelp. Includes HTML templates, automatic validation, PNG/PDF export, evidence-based Obsidian notes with Mermaid, translation for Russian, English, Chinese, Arabic and Persian, 30–36 flashcards with local spaced repetition, and quizzes. /bookimport uses epub2 to extract metadata, TOC, chapters, MathML formulas, inline SVG diagrams, images and captions, and builds a visuals.html gallery; /bookdeep explains key visuals in deep/visuals.md. Documentation and metadata are available in Russian, English and Chinese. Requires Node.js 22+ and Chrome for export.",
+    "detail": "docs/DETAIL.en.md"
   }
 }
