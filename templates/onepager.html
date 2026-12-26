@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Один лист — {{ONEPAGER_TITLE}}</title>
+  <meta name="description" content="Одностраничник по книге «{{BOOK_TITLE}}»: шаги к вашей цели.">
+  <style>
+:root {
+  --paper: #F6F1E7;
+  --paper-bright: #FFFDF7;
+  --ink: #172A33;
+  --muted: #4E6267;
+  --teal: #0C6A61;
+  --gold: #C9952E;
+  --gold-deep: #7A5416;
+  --serif: Georgia, "Times New Roman", "PT Serif", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: #E3D9C7;
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.sheet {
+  position: relative;
+  width: 210mm;
+  min-height: 297mm;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 16mm 15mm 11mm;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(23, 42, 51, 0.14) 1px, transparent 1.15px);
+  background-size: 17px 17px;
+  box-shadow: 0 28px 60px rgba(45, 42, 32, 0.18);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.sheet::before {
+  content: "";
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 55% 25%, rgba(255,252,242,.9) 0%, rgba(246,241,231,.25) 55%, rgba(246,241,231,0) 80%);
+}
+.sheet > * { position: relative; z-index: 1; }
+.topbar {
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px;
+  padding-bottom: 8px; border-bottom: 1.5px solid var(--ink);
+  font-size: 11px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+}
+.topbar span:last-child { color: var(--muted); font-weight: 500; letter-spacing: .12em; }
+h1 {
+  margin: 16px 0 7px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(48px, 8.4vw, 67px);
+  line-height: 1.02;
+  letter-spacing: -.025em;
+  color: var(--ink);
+}
+.goal {
+  margin: 0 0 13px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(20px, 2.45vw, 24px);
+  line-height: 1.38;
+  color: #20363D;
+  text-wrap: balance;
+}
+.goal__lead { font-style: normal; font-family: var(--sans); font-size: .62em; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep); margin-right: 5px; white-space: nowrap; }
+.hl {
+  background-image: linear-gradient(180deg, transparent 54%, rgba(215, 162, 58, 0.55) 54%, rgba(215, 162, 58, 0.55) 92%, transparent 92%);
+  padding: 0 3px;
+}
+.preamble { margin: -5px 0 12px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.steps { list-style: none; margin: 0; padding: 0; }
+.step {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 60px;
+  column-gap: 12px;
+  align-items: center;
+  padding: 11px 0 12px;
+  border-top: 1px solid rgba(23, 42, 51, 0.18);
+}
+.step:last-child { border-bottom: 1px solid rgba(23, 42, 51, 0.18); }
+.step__num { align-self: start; padding-top: 8px; font-family: var(--serif); font-size: 18px; font-weight: 700; letter-spacing: .04em; color: var(--gold-deep); }
+.step__body { align-self: start; }
+.step__title { margin: 0 0 1px; font-family: var(--serif); font-weight: 400; font-style: italic; font-size: clamp(24px, 3vw, 30px); line-height: 1.16; color: var(--teal); letter-spacing: -.01em; }
+.step__text { margin: 0; font-size: clamp(16px, 1.95vw, 18.5px); line-height: 1.42; color: var(--ink); font-weight: 500; }
+.step__example { margin: 5px 0 0; font-size: 13px; line-height: 1.4; color: #566c6f; }
+    .step__example strong { color: var(--teal); font: 700 10px/1.2 "Helvetica Neue", Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+    .takeaway { margin: 12px 0 0; padding: 10px 13px; border: 1px solid rgba(15,118,110,.22); border-radius: 10px; background: rgba(15,118,110,.05); font-size: 13px; line-height: 1.42; color: #344f54; }
+    .takeaway strong { color: var(--teal); font: 700 10px/1.2 "Helvetica Neue", Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; margin-right: 4px; }
+.step__icon { width: 56px; height: 56px; color: var(--teal); justify-self: end; opacity: .95; }
+.step__icon svg { display: block; width: 100%; height: 100%; }
+.bottom {
+  display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px 20px;
+  margin-top: 16px; padding-top: 10px;
+}
+.criterion { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.criterion strong { color: var(--ink); letter-spacing: .06em; text-transform: uppercase; font-size: 10.5px; margin-right: 5px; }
+.note { margin: 0; font-family: var(--serif); font-style: italic; font-size: 12.5px; color: var(--muted); }
+.source { margin: 12px 0 0; padding-top: 9px; border-top: 1px solid rgba(23,42,51,.15); font-size: 10.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
+@media (max-width: 820px) {
+  body { padding: 0; background: var(--paper); }
+  .sheet { width: 100%; min-height: 0; padding: 26px 20px 24px; border-radius: 0; box-shadow: none; }
+  h1 { font-size: clamp(43px, 12vw, 60px); margin-top: 12px; }
+  .goal { font-size: 20px; }
+  .step { grid-template-columns: 30px minmax(0, 1fr) 46px; column-gap: 9px; padding: 11px 0 12px; }
+  .step__num { font-size: 16px; padding-top: 5px; }
+  .step__title { font-size: 25px; }
+  .step__text { font-size: 16px; }
+  .step__icon { width: 44px; height: 44px; }
+  .topbar { font-size: 10px; letter-spacing: .1em; }
+  .bottom { margin-top: 14px; }
+}
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { background: var(--paper) !important; }
+  body { padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { width: 990px; max-width: none; min-height: 297mm; margin: 0 auto; zoom: 0.80; box-shadow: none; border-radius: 0; print-color-adjust: exact; }
+}
+  </style>
+</head>
+<body>
+  <!-- ШАБЛОН book-studio onepager: 6 шагов-заглушек. Замените цель, шаги и критерии; шагов может быть 5–7. -->
+  <main class="sheet">
+    <header class="topbar">
+      <span>{{AUTHOR}} / {{BOOK_TITLE}}</span>
+      <span>Один лист</span>
+    </header>
+
+    <h1>{{ONEPAGER_TITLE}}</h1>
+
+    <p class="goal"><span class="goal__lead">Цель</span> — <span class="hl">{{GOAL}}</span>.</p>
+
+    <p class="preamble">Шесть шагов соединяют принципы книги с вашей целью — от понимания аудитории до финальной репетиции.</p>
+
+    <ol class="steps">
+        <li class="step">
+          <span class="step__num">01</span>
+          <div class="step__body">
+            <h2 class="step__title">Шаг 1</h2>
+            <p class="step__text">Опишите конкретное действие под вашу цель: что именно сделать, как и зачем. Замените этот текст содержанием из книги — двумя-тремя предложениями.</p>
+            <p class="step__example"><strong>Например:</strong> конкретный пример из книги или короткая поясняющая ситуация — одно-два предложения.</p>
+          </div>
+          <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 32c6.4-10.3 16-15.5 27-15.5S52.6 21.7 59 32c-6.4 10.3-16 15.5-27 15.5S11.4 42.3 5 32Z"/><circle cx="32" cy="32" r="8.5"/><circle cx="32" cy="32" r="2.8" fill="currentColor" stroke="none"/><path d="M32 9.5v4M32 50.5v4" stroke="#C9952E"/></svg></span>
+        </li>
+        <li class="step">
+          <span class="step__num">02</span>
+          <div class="step__body">
+            <h2 class="step__title">Шаг 2</h2>
+            <p class="step__text">Опишите конкретное действие под вашу цель: что именно сделать, как и зачем. Замените этот текст содержанием из книги — двумя-тремя предложениями.</p>
+            <p class="step__example"><strong>Например:</strong> конкретный пример из книги или короткая поясняющая ситуация — одно-два предложения.</p>
+          </div>
+          <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 41c-5-4.3-8-10.4-8-17.2C14 15.7 22 9 32 9s18 6.7 18 14.8c0 6.8-3 12.9-8 17.2l-1.8 7.5H23.8L22 41Z"/><path d="M25 54h14M28 60h8"/><path d="M32 20v12M26 26l6 6 6-6" stroke="#C9952E"/></svg></span>
+        </li>
+        <li class="step">
+          <span class="step__num">03</span>
+          <div class="step__body">
+            <h2 class="step__title">Шаг 3</h2>
+            <p class="step__text">Опишите конкретное действие под вашу цель: что именно сделать, как и зачем. Замените этот текст содержанием из книги — двумя-тремя предложениями.</p>
+            <p class="step__example"><strong>Например:</strong> конкретный пример из книги или короткая поясняющая ситуация — одно-два предложения.</p>
+          </div>
+          <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M37 5 15 35h15l-4 24 24-34H34l3-20Z" fill="currentColor" fill-opacity=".12"/><path d="M50 9l2.5 5.5L58 17l-5.5 2.5L50 25l-2.5-5.5L42 17l5.5-2.5L50 9Z" stroke="#C9952E" fill="#C9952E" stroke-width="1.4"/></svg></span>
+        </li>
+        <li class="step">
+          <span class="step__num">04</span>
+          <div class="step__body">
+            <h2 class="step__title">Шаг 4</h2>
+            <p class="step__text">Опишите конкретное действие под вашу цель: что именно сделать, как и зачем. Замените этот текст содержанием из книги — двумя-тремя предложениями.</p>
+            <p class="step__example"><strong>Например:</strong> конкретный пример из книги или короткая поясняющая ситуация — одно-два предложения.</p>
+          </div>
+          <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="10" width="50" height="11" rx="3"/><rect x="7" y="27" width="37" height="11" rx="3"/><rect x="7" y="44" width="46" height="11" rx="3"/><circle cx="51" cy="32.5" r="3" fill="#C9952E" stroke="none"/></svg></span>
+        </li>
+        <li class="step">
+          <span class="step__num">05</span>
+          <div class="step__body">
+            <h2 class="step__title">Шаг 5</h2>
+            <p class="step__text">Опишите конкретное действие под вашу цель: что именно сделать, как и зачем. Замените этот текст содержанием из книги — двумя-тремя предложениями.</p>
+            <p class="step__example"><strong>Например:</strong> конкретный пример из книги или короткая поясняющая ситуация — одно-два предложения.</p>
+          </div>
+          <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="54" height="35" rx="4"/><path d="M23 57l9-14M41 57l-9-14"/><path d="M15 33l8-8 7 5 7-7 11 10" stroke="#C9952E"/><circle cx="18" cy="19" r="2.5" fill="#C9952E" stroke="none"/></svg></span>
+        </li>
+        <li class="step">
+          <span class="step__num">06</span>
+          <div class="step__body">
+            <h2 class="step__title">Шаг 6</h2>
+            <p class="step__text">Опишите конкретное действие под вашу цель: что именно сделать, как и зачем. Замените этот текст содержанием из книги — двумя-тремя предложениями.</p>
+            <p class="step__example"><strong>Например:</strong> конкретный пример из книги или короткая поясняющая ситуация — одно-два предложения.</p>
+          </div>
+          <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="24" y="5" width="16" height="31" rx="8"/><path d="M14 29v4a18 18 0 0 0 36 0v-4M32 51v8M22 60h20"/><path d="M28.5 14h7M28.5 21h7" stroke="#C9952E"/></svg></span>
+        </li>
+    </ol>
+
+    <div class="bottom">
+      <p class="criterion"><strong>Критерий успеха</strong> {{CRITERION}}</p>
+      <p class="note">Шаблон: замените цель, шаги и критерии под свою книгу.</p>
+    </div>
+
+    <p class="takeaway"><strong>После выступления</strong> После выступления сверьтесь с целью: достигнут ли результат, что понял зал и какой один шаг вы измените в следующий раз.</p>
+
+    <footer class="source">
+      <span>По книге «{{BOOK_TITLE}}» · {{AUTHOR}}</span>
+      <span>Один лист · 6 шагов</span>
+    </footer>
+  </main>
+</body>
+</html>

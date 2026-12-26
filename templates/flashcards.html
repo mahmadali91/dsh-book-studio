@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Карточки для повторения — {{BOOK_TITLE}}</title>
+  <meta name="description" content="Карточки для повторения ключевых идей книги «{{BOOK_TITLE}}»: вопрос, ответ и ссылка на главу. HTML-колода и CSV для Anki.">
+  <style>
+:root {
+  --bg: #E7EFEB;
+  --bg-deep: #DCE8E3;
+  --card: #FFFDF7;
+  --ink: #172A33;
+  --muted: #52696B;
+  --teal: #0C6A61;
+  --teal-bright: #0F7D72;
+  --gold: #C9952E;
+  --gold-deep: #7A5416;
+  --line: rgba(23, 42, 51, 0.16);
+  --serif: Georgia, "Times New Roman", "PT Serif", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { min-width: 320px; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 22px 16px 40px;
+  background: var(--bg);
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(255,253,247,.8) 0%, rgba(231,239,235,0) 60%), radial-gradient(rgba(23,42,51,.10) 1px, transparent 1.1px);
+  background-size: auto, 20px 20px;
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.app { max-width: 900px; margin: 0 auto; }
+.topline {
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 5px 20px;
+  padding-bottom: 9px; border-bottom: 1.5px solid var(--ink);
+  font-size: 11px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase;
+  color: var(--teal);
+}
+.topline__meta { color: var(--muted); font-weight: 500; letter-spacing: .12em; }
+.intro { text-align: center; padding: 24px 0 16px; }
+.eyebrow { margin: 0 0 5px; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-deep); }
+h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 5.4vw, 56px); line-height: 1.05; letter-spacing: -.02em; }
+.intro__sub { margin: 8px auto 0; max-width: 600px; font-family: var(--serif); font-style: italic; font-size: clamp(15px, 1.6vw, 18px); color: #344F54; }
+.deck { margin-top: 4px; }
+.card {
+  position: relative;
+  width: min(100%, 760px);
+  min-height: 540px;
+  margin: 0 auto;
+  padding: 28px clamp(22px, 4vw, 42px) 22px;
+  display: flex; flex-direction: column;
+  background: var(--card);
+  border: 1px solid rgba(23, 42, 51, .10);
+  border-radius: 28px;
+  box-shadow: 0 32px 56px -38px rgba(20, 46, 43, .55), 0 2px 2px rgba(20, 46, 43, .05);
+}
+.card__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.card__label { font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--teal); }
+.card__count { font-family: var(--serif); font-size: 14px; letter-spacing: .06em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.card__rule { height: 1px; background: var(--line); margin: 13px 0 0; flex: 0 0 auto; }
+.card__content { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 18px 0 20px; }
+.card__question { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(29px, 4vw, 42px); line-height: 1.25; letter-spacing: -.015em; text-wrap: balance; transition: font-size .18s ease; }
+.card.is-revealed .card__question { font-size: clamp(23px, 3vw, 31px); color: #2B444C; }
+.card__answer { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); animation: rise .22s ease both; }
+.card__answer-label { margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-deep); }
+.card__answer-text { margin: 0; font-size: clamp(18px, 2.1vw, 22px); line-height: 1.55; color: var(--ink); font-weight: 500; }
+.card__source { margin: 12px 0 0; font-size: 11px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+.card__footer { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding-top: 14px; }
+.reveal { display: inline-flex; align-items: center; gap: 10px; margin: 0 -2px; padding: 8px 2px; border: 0; border-radius: 8px; background: none; color: var(--teal); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.reveal svg { width: 25px; height: 16px; flex: 0 0 auto; transition: transform .2s ease; }
+.reveal:hover { color: var(--teal-bright); text-decoration: underline; text-underline-offset: 4px; }
+.reveal[aria-expanded="true"] svg { transform: rotate(90deg); }
+.reveal:focus-visible, .navbtn:focus-visible { outline: 3px solid rgba(12, 106, 97, .5); outline-offset: 3px; }
+.card__shortcut { color: var(--muted); font-size: 11px; white-space: nowrap; }
+kbd { font: inherit; font-size: 10.5px; border: 1px solid rgba(23,42,51,.22); border-radius: 5px; padding: 1px 6px; background: rgba(246,241,231,.8); }
+.srs { width: min(100%, 760px); margin: 16px auto 0; padding: 12px 15px 12px; border: 1px solid rgba(23,42,51,.14); border-radius: 14px; background: rgba(255,253,247,.55); text-align: center; }
+.srs__title { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep); }
+.srs__summary { margin: 4px 0 10px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.srs__actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.srsbtn { min-height: 36px; padding: 7px 14px; border: 1px solid rgba(12,106,97,.32); border-radius: 999px; background: rgba(255,253,247,.85); color: var(--teal); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.srsbtn:disabled { opacity: .45; cursor: default; }
+.srsbtn--ghost { color: var(--muted); border-color: rgba(23,42,51,.18); }
+.srsbtn:focus-visible, .grade:focus-visible { outline: 3px solid rgba(12,106,97,.5); outline-offset: 3px; }
+.srs__grades { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(23,42,51,.16); }
+.srs__hint { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+.srs__grade-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; }
+.grade { min-height: 38px; padding: 8px 15px; border: 1px solid rgba(23,42,51,.2); border-radius: 999px; background: rgba(255,253,247,.85); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.grade--again { color: #8f3d2f; border-color: rgba(173,77,59,.38); }
+.grade--easy { color: var(--teal); border-color: rgba(12,106,97,.4); }
+@media print { .srs { display: none !important; } }
+.controls { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+.navbtn { min-height: 44px; padding: 9px 21px; border: 1px solid rgba(23,42,51,.24); border-radius: 999px; background: rgba(255,253,247,.5); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .18s ease, border-color .18s ease, transform .12s ease; }
+.navbtn:hover { background: rgba(255,253,247,.94); border-color: rgba(12,106,97,.5); }
+.navbtn:active { transform: translateY(1px); }
+.navbtn--shuffle { color: var(--teal); border-color: rgba(12,106,97,.38); }
+.progress { width: min(100%, 760px); height: 4px; margin: 16px auto 0; border-radius: 99px; background: rgba(23,42,51,.12); overflow: hidden; }
+.progress__fill { display: block; height: 100%; width: 1px; border-radius: inherit; background: var(--teal); transition: width .25s ease; }
+.keys { margin: 10px 0 0; text-align: center; font-size: 11.5px; letter-spacing: .02em; color: var(--muted); }
+.colophon { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; max-width: 760px; margin: 30px auto 0; padding-top: 12px; border-top: 1px solid rgba(23,42,51,.18); font-size: 10.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.print-only { display: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) {
+  body { padding: 0; }
+  .app { padding: 18px 14px 30px; }
+  .topline { font-size: 10px; letter-spacing: .11em; }
+  .intro { padding: 18px 0 14px; }
+  h1 { font-size: clamp(34px, 11vw, 46px); }
+  .intro__sub { font-size: 15px; }
+  .card { min-height: 500px; border-radius: 23px; padding: 22px 19px 18px; }
+  .card__content { padding: 15px 0 16px; }
+  .card__question { font-size: clamp(26px, 7.4vw, 34px); }
+  .card.is-revealed .card__question { font-size: clamp(21px, 5.6vw, 26px); }
+  .card__answer-text { font-size: 18px; }
+  .card__shortcut { display: none; }
+  .controls { gap: 7px; }
+  .navbtn { padding: 9px 15px; font-size: 13px; }
+  .keys { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media print {
+  @page { size: A4 portrait; margin: 13mm; }
+  html, body { background: #fff !important; }
+  body { padding: 0; color: #111; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app { display: none !important; }
+  .print-only { display: block !important; }
+  .print-head { margin: 0 0 5mm; padding-bottom: 3mm; border-bottom: 1.5pt solid #111; }
+  .print-head p { margin: 0; font-size: 9pt; text-transform: uppercase; letter-spacing: .12em; }
+  .print-head h1 { margin: 2mm 0 0; font-size: 22pt; }
+  .print-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .printcard { break-inside: avoid; border: .6pt solid #777; border-radius: 2mm; padding: 3mm 3.5mm; }
+  .printcard__num { margin: 0 0 1mm; font-size: 8pt; letter-spacing: .1em; color: #555; }
+  .printcard__q { margin: 0 0 1.5mm; font-family: Georgia, serif; font-size: 11.5pt; line-height: 1.25; }
+  .printcard__a { margin: 0; font-size: 9.2pt; line-height: 1.4; }
+  .printcard__src { margin: 1.5mm 0 0; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .1em; color: #555; }
+}
+  </style>
+</head>
+<body>
+  <!-- ШАБЛОН book-studio flashcards: 30 карточек-заглушек. Замените массив cards (30–36 элементов) в <script>. -->
+  <main class="app">
+    <header class="topline">
+      <span>Книжная мастерская · Карточки для повторения</span>
+      <span class="topline__meta">{{AUTHOR}} · {{BOOK_TITLE}}</span>
+    </header>
+
+    <section class="intro" aria-labelledby="deck-title">
+      <p class="eyebrow">{{DECK_KICKER}}</p>
+      <h1 id="deck-title">{{DECK_TITLE}}</h1>
+      <p class="intro__sub">{{DECK_INTRO}}</p>
+    </section>
+
+    <section class="deck" aria-label="Колода карточек">
+      <article class="card" id="card" aria-live="polite" aria-atomic="true">
+        <div class="card__top">
+          <span class="card__label">Вопрос</span>
+          <span class="card__count" id="cardCount">01 / {{CARD_COUNT}}</span>
+        </div>
+        <div class="card__rule"></div>
+        <div class="card__content" aria-live="polite">
+          <h2 class="card__question" id="question"></h2>
+          <div class="card__answer" id="answer" hidden>
+            <p class="card__answer-label">Ответ</p>
+            <p class="card__answer-text" id="answerText"></p>
+            <p class="card__source" id="answerSource"></p>
+          </div>
+        </div>
+        <div class="card__rule"></div>
+        <div class="card__footer">
+          <button class="reveal" id="reveal" type="button" aria-expanded="false" aria-controls="answer">
+            <span id="revealText">Показать ответ</span>
+            <svg viewBox="0 0 30 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h25M20 2l7 7-7 7"/></svg>
+          </button>
+          <span class="card__shortcut" aria-hidden="true"><kbd>Пробел</kbd> — ответ</span>
+        </div>
+      </article>
+
+      <div class="controls" role="group" aria-label="Навигация по карточкам">
+        <button class="navbtn" id="prev" type="button" aria-label="Предыдущая карточка">← Назад</button>
+        <button class="navbtn navbtn--shuffle" id="shuffle" type="button">Перемешать</button>
+        <button class="navbtn" id="next" type="button" aria-label="Следующая карточка">Вперёд →</button>
+      </div>
+      <div class="progress" aria-hidden="true"><span class="progress__fill" id="progressFill"></span></div>
+      <div class="srs" id="srs">
+        <p class="srs__title">Интервальное повторение</p>
+        <p class="srs__summary" id="srsSummary" aria-live="polite"></p>
+        <div class="srs__actions">
+          <button class="srsbtn" id="srsReview" type="button">Повторять сегодня</button>
+          <button class="srsbtn srsbtn--ghost" id="srsReset" type="button">Сбросить прогресс</button>
+        </div>
+        <div class="srs__grades" id="srsGrades" hidden>
+          <p class="srs__hint">Насколько легко вспомнилась карточка?</p>
+          <div class="srs__grade-row">
+            <button class="grade grade--again" type="button" data-grade="again">Не помню</button>
+            <button class="grade" type="button" data-grade="hard">Трудно</button>
+            <button class="grade" type="button" data-grade="good">Помню</button>
+            <button class="grade grade--easy" type="button" data-grade="easy">Легко</button>
+          </div>
+        </div>
+      </div>
+      <p class="keys">Клавиши: ← → листать колоду · Пробел — показать ответ</p>
+      <p class="sr-only" id="live" aria-live="polite"></p>
+    </section>
+
+    <footer class="colophon">
+      <span>Карточки · «{{BOOK_TITLE}}» · {{AUTHOR}}</span>
+      <span>{{CARD_COUNT}} карточек · HTML + CSV для Anki</span>
+    </footer>
+  </main>
+
+  <section class="print-only" id="printList" aria-hidden="true"></section>
+
+  <script>(function () {
+  var cards = [
+  {
+    "q": "Вопрос 1: о чём эта идея?",
+    "a": "Ответ 1: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 1"
+  },
+  {
+    "q": "Вопрос 2: о чём эта идея?",
+    "a": "Ответ 2: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 2"
+  },
+  {
+    "q": "Вопрос 3: о чём эта идея?",
+    "a": "Ответ 3: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 3"
+  },
+  {
+    "q": "Вопрос 4: о чём эта идея?",
+    "a": "Ответ 4: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 4"
+  },
+  {
+    "q": "Вопрос 5: о чём эта идея?",
+    "a": "Ответ 5: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 5"
+  },
+  {
+    "q": "Вопрос 6: о чём эта идея?",
+    "a": "Ответ 6: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 6"
+  },
+  {
+    "q": "Вопрос 7: о чём эта идея?",
+    "a": "Ответ 7: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 7"
+  },
+  {
+    "q": "Вопрос 8: о чём эта идея?",
+    "a": "Ответ 8: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 8"
+  },
+  {
+    "q": "Вопрос 9: о чём эта идея?",
+    "a": "Ответ 9: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 9"
+  },
+  {
+    "q": "Вопрос 10: о чём эта идея?",
+    "a": "Ответ 10: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 10"
+  },
+  {
+    "q": "Вопрос 11: о чём эта идея?",
+    "a": "Ответ 11: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 11"
+  },
+  {
+    "q": "Вопрос 12: о чём эта идея?",
+    "a": "Ответ 12: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 12"
+  },
+  {
+    "q": "Вопрос 13: о чём эта идея?",
+    "a": "Ответ 13: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 13"
+  },
+  {
+    "q": "Вопрос 14: о чём эта идея?",
+    "a": "Ответ 14: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 14"
+  },
+  {
+    "q": "Вопрос 15: о чём эта идея?",
+    "a": "Ответ 15: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 15"
+  },
+  {
+    "q": "Вопрос 16: о чём эта идея?",
+    "a": "Ответ 16: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 16"
+  },
+  {
+    "q": "Вопрос 17: о чём эта идея?",
+    "a": "Ответ 17: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 17"
+  },
+  {
+    "q": "Вопрос 18: о чём эта идея?",
+    "a": "Ответ 18: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 18"
+  },
+  {
+    "q": "Вопрос 19: о чём эта идея?",
+    "a": "Ответ 19: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 19"
+  },
+  {
+    "q": "Вопрос 20: о чём эта идея?",
+    "a": "Ответ 20: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 20"
+  },
+  {
+    "q": "Вопрос 21: о чём эта идея?",
+    "a": "Ответ 21: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 21"
+  },
+  {
+    "q": "Вопрос 22: о чём эта идея?",
+    "a": "Ответ 22: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 22"
+  },
+  {
+    "q": "Вопрос 23: о чём эта идея?",
+    "a": "Ответ 23: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 23"
+  },
+  {
+    "q": "Вопрос 24: о чём эта идея?",
+    "a": "Ответ 24: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 24"
+  },
+  {
+    "q": "Вопрос 25: о чём эта идея?",
+    "a": "Ответ 25: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 25"
+  },
+  {
+    "q": "Вопрос 26: о чём эта идея?",
+    "a": "Ответ 26: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 26"
+  },
+  {
+    "q": "Вопрос 27: о чём эта идея?",
+    "a": "Ответ 27: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 27"
+  },
+  {
+    "q": "Вопрос 28: о чём эта идея?",
+    "a": "Ответ 28: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 28"
+  },
+  {
+    "q": "Вопрос 29: о чём эта идея?",
+    "a": "Ответ 29: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 29"
+  },
+  {
+    "q": "Вопрос 30: о чём эта идея?",
+    "a": "Ответ 30: сформулируйте главную мысль кратко и по делу.",
+    "src": "Глава 30"
+  }
+];
+  var total = cards.length;
+  var deckOrder = cards.map(function (_, i) { return i; });
+  var order = deckOrder.slice();
+  var idx = 0;
+  var revealed = false;
+  var reviewing = false;
+  var reviewQueue = [];
+  var reviewIdx = 0;
+  var graded = false;
+
+  var card = document.getElementById('card');
+  var qEl = document.getElementById('question');
+  var aWrap = document.getElementById('answer');
+  var aEl = document.getElementById('answerText');
+  var srcEl = document.getElementById('answerSource');
+  var countEl = document.getElementById('cardCount');
+  var revealBtn = document.getElementById('reveal');
+  var revealText = document.getElementById('revealText');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var shuffleBtn = document.getElementById('shuffle');
+  var fill = document.getElementById('progressFill');
+  var live = document.getElementById('live');
+  var srsSummary = document.getElementById('srsSummary');
+  var srsReview = document.getElementById('srsReview');
+  var srsReset = document.getElementById('srsReset');
+  var srsGrades = document.getElementById('srsGrades');
+  var gradeBtns = document.querySelectorAll('.grade');
+
+  var DAY = 86400000;
+  var GOOD_DAYS = [0, 1, 3, 7, 14, 30, 60];
+  var EASY_DAYS = [0, 4, 7, 14, 30, 60, 90];
+  var GRADE_LABELS = { again: 'Не помню', hard: 'Трудно', good: 'Помню', easy: 'Легко' };
+  var STORAGE_KEY = 'bookStudioSRS:' + (location.pathname || 'book-studio-flashcards');
+  var srsState = {};
+  var srsAvailable = true;
+  try {
+    var srsRaw = localStorage.getItem(STORAGE_KEY);
+    if (srsRaw) {
+      var parsed = JSON.parse(srsRaw);
+      if (parsed && parsed.cards && typeof parsed.cards === 'object') srsState = parsed.cards;
+    }
+  } catch (e) { srsAvailable = false; }
+
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+  function saveSrs() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, cards: srsState })); }
+    catch (e) { srsAvailable = false; }
+  }
+
+  function isDue(i) {
+    var state = srsState[i];
+    return !state || !state.due || state.due <= Date.now();
+  }
+
+  function dueCount() {
+    var n = 0;
+    for (var i = 0; i < total; i++) if (isDue(i)) n++;
+    return n;
+  }
+
+  function evaluatedCount() {
+    var n = 0;
+    for (var i = 0; i < total; i++) if (srsState[i] && typeof srsState[i].due === 'number') n++;
+    return n;
+  }
+
+  function updateSrsSummary() {
+    var due = dueCount(), done = evaluatedCount();
+    srsSummary.textContent = 'К повторению сегодня: ' + due + ' из ' + total + (done ? ' · уже оценено: ' + done : '') + (srsAvailable ? '' : ' · сохранение недоступно');
+    srsReview.textContent = reviewing ? 'Вся колода' : ('Повторять сегодня' + (due ? ' (' + due + ')' : ''));
+    srsReview.disabled = !reviewing && due === 0;
+    srsReset.disabled = done === 0;
+  }
+
+  function nextReview(level, grade) {
+    level = Math.max(0, Math.min(6, Number(level) || 0));
+    if (grade === 'again') return { level: 0, ms: 10 * 60 * 1000 };
+    if (grade === 'hard') return { level: Math.max(1, level), ms: DAY };
+    if (grade === 'good') { var g = Math.min(6, Math.max(1, level + 1)); return { level: g, ms: GOOD_DAYS[g] * DAY }; }
+    if (grade === 'easy') { var e = Math.min(6, Math.max(1, level + 2)); return { level: e, ms: EASY_DAYS[e] * DAY }; }
+    return { level: level, ms: DAY };
+  }
+
+  function delayLabel(ms) {
+    if (ms < 3600000) return 'через ' + Math.max(1, Math.round(ms / 60000)) + ' мин';
+    if (ms < DAY) return 'через ' + Math.round(ms / 3600000) + ' ч';
+    return 'через ' + Math.round(ms / DAY) + ' дн';
+  }
+
+  function render(announce) {
+    var active = reviewing ? reviewQueue[reviewIdx] : order[idx];
+    var item = cards[active];
+    var pos = reviewing ? reviewIdx : idx;
+    var tot = reviewing ? reviewQueue.length : total;
+    qEl.textContent = item.q;
+    aEl.textContent = item.a;
+    srcEl.textContent = item.src;
+    countEl.textContent = pad(pos + 1) + ' / ' + pad(tot);
+    fill.style.width = (((pos + 1) / tot) * 100).toFixed(2) + '%';
+    revealed = false;
+    graded = false;
+    aWrap.hidden = true;
+    card.classList.remove('is-revealed');
+    revealBtn.setAttribute('aria-expanded', 'false');
+    revealText.textContent = 'Показать ответ';
+    srsGrades.hidden = true;
+    card.setAttribute('aria-label', 'Карточка ' + (pos + 1) + ' из ' + tot);
+    updateSrsSummary();
+    if (announce) live.textContent = 'Карточка ' + (pos + 1) + ' из ' + tot + ': ' + item.q;
+  }
+
+  function setRevealed(next) {
+    revealed = next;
+    aWrap.hidden = !revealed;
+    card.classList.toggle('is-revealed', revealed);
+    revealBtn.setAttribute('aria-expanded', String(revealed));
+    revealText.textContent = revealed ? 'Скрыть ответ' : 'Показать ответ';
+    srsGrades.hidden = !revealed || graded;
+  }
+
+  function toggle() { setRevealed(!revealed); }
+
+  function go(delta) {
+    if (reviewing) {
+      reviewIdx = (reviewIdx + delta + reviewQueue.length) % reviewQueue.length;
+    } else {
+      idx = (idx + delta + total) % total;
+    }
+    render(true);
+  }
+
+  function shuffle() {
+    if (reviewing) {
+      for (var i = reviewQueue.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = reviewQueue[i]; reviewQueue[i] = reviewQueue[j]; reviewQueue[j] = t;
+      }
+      reviewIdx = 0;
+      render(false);
+      live.textContent = 'Очередь повторения перемешана.';
+      return;
+    }
+    for (var i2 = total - 1; i2 > 0; i2--) {
+      var j2 = Math.floor(Math.random() * (i2 + 1));
+      var tmp = order[i2]; order[i2] = order[j2]; order[j2] = tmp;
+    }
+    idx = 0;
+    render(false);
+    live.textContent = 'Колода перемешана. Карточка ' + (idx + 1) + ' из ' + total + ': ' + cards[order[idx]].q;
+  }
+
+  function gradeCurrent(grade) {
+    if (!revealed || graded || !GRADE_LABELS[grade]) return;
+    graded = true;
+    var ci = reviewing ? reviewQueue[reviewIdx] : order[idx];
+    var prev = srsState[ci] || {};
+    var next = nextReview(prev.level || 0, grade);
+    var now = Date.now();
+    srsState[ci] = { level: next.level, due: now + next.ms, reps: (Number(prev.reps) || 0) + 1, last: now, grade: grade };
+    saveSrs();
+    srsGrades.hidden = true;
+    updateSrsSummary();
+    var msg = 'Оценка: ' + GRADE_LABELS[grade] + '. Следующее повторение ' + delayLabel(next.ms) + '.';
+    if (reviewing) {
+      var pos = reviewIdx;
+      reviewQueue.splice(pos, 1);
+      if (!reviewQueue.length) {
+        reviewing = false;
+        reviewQueue = [];
+        reviewIdx = 0;
+        render(false);
+        live.textContent = msg + ' Повторение на сегодня завершено.';
+        return;
+      }
+      if (reviewIdx >= reviewQueue.length) reviewIdx = 0;
+      render(false);
+      live.textContent = msg;
+      return;
+    }
+    live.textContent = msg;
+  }
+
+  function startReview() {
+    var queue = [];
+    for (var i = 0; i < order.length; i++) if (isDue(order[i])) queue.push(order[i]);
+    if (!queue.length) { live.textContent = 'На сегодня всё повторено.'; updateSrsSummary(); return; }
+    reviewQueue = queue;
+    reviewing = true;
+    reviewIdx = 0;
+    render(false);
+    live.textContent = 'Повторение: ' + reviewQueue.length + ' карточек.';
+  }
+
+  revealBtn.addEventListener('click', toggle);
+  prevBtn.addEventListener('click', function () { go(-1); });
+  nextBtn.addEventListener('click', function () { go(1); });
+  shuffleBtn.addEventListener('click', shuffle);
+  srsReview.addEventListener('click', function () {
+    if (reviewing) { reviewing = false; reviewQueue = []; reviewIdx = 0; render(false); live.textContent = 'Показана вся колода.'; return; }
+    startReview();
+  });
+  srsReset.addEventListener('click', function () {
+    if (!window.confirm('Сбросить сохранённый прогресс повторения?')) return;
+    srsState = {};
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { srsAvailable = false; }
+    reviewing = false; reviewQueue = []; reviewIdx = 0;
+    render(false);
+    live.textContent = 'Прогресс повторения сброшен.';
+  });
+  Array.prototype.forEach.call(gradeBtns, function (b) {
+    b.addEventListener('click', function () { gradeCurrent(b.getAttribute('data-grade')); });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); return; }
+    if (e.key === ' ' || e.key === 'Spacebar') {
+      var el = e.target;
+      if (el && el.closest && el.closest('button')) return;
+      e.preventDefault();
+      toggle();
+    }
+  });
+
+  // Build a printable list of all cards (question + answer).
+  var print = document.getElementById('printList');
+  var head = document.createElement('div');
+  head.className = 'print-head';
+  var hp = document.createElement('p');
+  var topMeta = document.querySelector('.topline__meta');
+  hp.textContent = 'Карточки для повторения · ' + (topMeta ? topMeta.textContent : '');
+  var hh = document.createElement('h1');
+  hh.textContent = 'Карточки: вопросы и ответы';
+  head.appendChild(hp); head.appendChild(hh); print.appendChild(head);
+  var grid = document.createElement('div');
+  grid.className = 'print-grid';
+  cards.forEach(function (c, i) {
+    var art = document.createElement('article');
+    art.className = 'printcard';
+    var n = document.createElement('p'); n.className = 'printcard__num'; n.textContent = pad(i + 1);
+    var q = document.createElement('p'); q.className = 'printcard__q'; q.textContent = c.q;
+    var a = document.createElement('p'); a.className = 'printcard__a'; a.textContent = 'Ответ: ' + c.a;
+    var s = document.createElement('p'); s.className = 'printcard__src'; s.textContent = c.src;
+    art.appendChild(n); art.appendChild(q); art.appendChild(a); art.appendChild(s);
+    grid.appendChild(art);
+  });
+  print.appendChild(grid);
+
+  render(false);
+})();
+</script>
+</body>
+</html>

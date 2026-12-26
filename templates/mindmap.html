@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Карта идей — {{BOOK_TITLE}} — {{AUTHOR}}</title>
+  <meta name="description" content="Визуальная карта идей книги «{{BOOK_TITLE}}»: 6 ветвей, 30 тезисов, 6 примеров и 6 практик.">
+  <style>
+:root {
+  --paper: #F6F1E7;
+  --paper-bright: #FFFDF7;
+  --ink: #172A33;
+  --ink-soft: #2C444D;
+  --muted: #496066;
+  --teal: #0C6A61;
+  --teal-deep: #0A5A52;
+  --gold: #C9952E;
+  --gold-deep: #7A5416;
+  --line: rgba(23, 42, 51, 0.16);
+  --serif: Georgia, "Times New Roman", "PT Serif", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  padding: 20px;
+  background: #E3D9C7;
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 28px clamp(24px, 4.2vw, 60px) 22px;
+  border-radius: 30px;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(23, 42, 51, 0.16) 1px, transparent 1.2px);
+  background-size: 19px 19px;
+  box-shadow: 0 30px 80px rgba(33, 45, 44, 0.14);
+  overflow: hidden;
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 44%, rgba(255, 252, 242, 0.97) 0%, rgba(246, 241, 231, 0.55) 48%, rgba(246, 241, 231, 0) 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+.sheet > * { position: relative; z-index: 1; }
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-bottom: 9px;
+  border-bottom: 1.5px solid var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.masthead__brand { display: inline-flex; align-items: center; gap: 9px; }
+.masthead__brand::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.masthead__meta { font-weight: 500; color: var(--muted); letter-spacing: 0.13em; }
+.hero { padding: clamp(8px, 1.4vw, 17px) 0 2px; text-align: center; }
+.hero__kicker {
+  margin: 0 0 5px;
+  color: var(--teal);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(46px, 6.2vw, 94px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+.hero h1 .mark {
+  display: inline-block;
+  padding: 0 0.08em;
+  background-image: linear-gradient(180deg, transparent 56%, rgba(215, 162, 58, 0.55) 56%, rgba(215, 162, 58, 0.55) 91%, transparent 91%);
+}
+.hero__sub {
+  margin: 8px auto 0;
+  max-width: 760px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(15px, 1.4vw, 20px);
+  color: #41585D;
+}
+.map {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 292px minmax(0, 1fr);
+  column-gap: clamp(40px, 5vw, 86px);
+  align-items: center;
+  margin: 2px 0 2px;
+}
+.wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+.side {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(11px, 1.2vw, 16px);
+}
+.core {
+  position: relative;
+  z-index: 2;
+  justify-self: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 0;
+}
+.core::before {
+  content: "";
+  position: absolute;
+  width: 338px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px dashed rgba(23, 42, 51, 0.20);
+}
+.core::after {
+  content: "";
+  position: absolute;
+  width: 372px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 149, 46, 0.22);
+}
+.book {
+  position: relative;
+  z-index: 1;
+  width: 254px;
+  aspect-ratio: 0.69;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 27px 20px 21px 32px;
+  border-radius: 4px 12px 12px 4px;
+  background: radial-gradient(circle at 32% 16%, #1D6B5C 0%, #0F5046 45%, #0A3C35 100%);
+  box-shadow: 0 30px 46px -22px rgba(18, 42, 38, 0.65), 0 10px 16px -12px rgba(18, 42, 38, 0.35);
+  color: #F8F1DC;
+  text-align: center;
+  transform: rotate(-1.5deg);
+}
+.book::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 15px;
+  border-radius: 4px 0 0 4px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.33), rgba(0, 0, 0, 0.05) 72%, transparent);
+}
+.book::after {
+  content: "";
+  position: absolute;
+  inset: 9px 9px 9px 19px;
+  border: 1px solid rgba(223, 181, 96, 0.72);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.book > * { position: relative; z-index: 1; }
+.book__author { font-size: 10.5px; font-weight: 600; letter-spacing: 0.19em; text-transform: uppercase; color: #EACB84; }
+.book__rule { display: block; width: 30px; height: 1px; background: rgba(232, 200, 122, 0.7); }
+.book__title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 29px;
+  line-height: 1.02;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  color: #FBF4E3;
+}
+.book__title span { display: block; font-size: 42px; letter-spacing: 0.09em; margin-top: 3px; }
+.book__orig { font-size: 8.5px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(248, 240, 221, 0.66); }
+.book__sub { font-family: var(--serif); font-style: italic; font-size: 11.5px; line-height: 1.35; color: rgba(248, 240, 221, 0.88); }
+.book__star { color: var(--gold); font-size: 12px; line-height: 1; }
+.branch {
+  --accent: var(--ink);
+  position: relative;
+  padding: 12px clamp(16px, 1.5vw, 22px) 13px;
+  border: 1px solid rgba(23, 42, 51, 0.10);
+  border-radius: 18px;
+  background: rgba(255, 253, 247, 0.72);
+  box-shadow: 0 22px 26px -26px rgba(23, 42, 51, 0.45);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+.side--right .branch { --accent: var(--teal); }
+.branch:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 253, 247, 0.92);
+  box-shadow: 0 26px 30px -26px rgba(23, 42, 51, 0.5);
+}
+.branch__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1px; }
+.branch__num { font-family: var(--serif); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: var(--gold-deep); }
+.branch__icon { display: inline-flex; width: 28px; height: 28px; color: var(--accent); opacity: 0.92; }
+.branch__icon svg { display: block; width: 100%; height: 100%; }
+.branch__title {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(24px, 2.1vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--accent);
+}
+.branch__summary { margin: 0 0 7px; font-size: clamp(14.5px, 1.12vw, 16.5px); font-weight: 500; line-height: 1.42; color: var(--ink-soft); text-wrap: pretty; }
+.branch__example { margin: 8px 0 0; padding: 7px 9px 7px 10px; border-left: 2px solid rgba(201,149,46,.55); background: rgba(201,149,46,.06); font-size: clamp(13.5px, 1.05vw, 15.5px); font-weight: 400; line-height: 1.4; color: #4f6467; text-wrap: pretty; }
+.branch__points { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.branch__points li { position: relative; padding-left: 17px; font-size: clamp(15px, 1.23vw, 18px); font-weight: 500; line-height: 1.36; color: var(--ink); }
+.branch__points li::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 0.58em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px rgba(201, 149, 46, 0.16);
+}
+.practice { margin: 9px 0 0; padding-top: 7px; border-top: 1px dashed rgba(23, 42, 51, 0.18); font-size: clamp(12.5px, 0.98vw, 14px); line-height: 1.35; color: var(--muted); }
+.practice__label { margin-right: 4px; color: var(--gold-deep); font-weight: 700; font-size: 0.82em; letter-spacing: 0.10em; text-transform: uppercase; }
+.thesis { margin-top: clamp(6px, 1vw, 12px); padding: clamp(12px, 1.5vw, 18px) 10px 0; border-top: 1.5px solid var(--ink); text-align: center; }
+.thesis__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 4px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.thesis__label::before, .thesis__label::after { content: "✦"; color: var(--gold); font-size: 10px; letter-spacing: 0; }
+.thesis__text { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(20px, 2.15vw, 33px); line-height: 1.25; letter-spacing: -0.01em; color: var(--ink); }
+.thesis__text strong { font-weight: 700; color: var(--teal); }
+.colophon { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; padding-top: 10px; border-top: 1px solid rgba(23, 42, 51, 0.18); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 1180px) {
+  .map { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(16px, 3vw, 28px); row-gap: clamp(16px, 2vw, 24px); margin-top: 10px; }
+  .wires { display: none; }
+  .core { grid-column: 1 / -1; order: -1; }
+  .core::before { width: 300px; }
+  .core::after { width: 332px; }
+  .book { width: 232px; padding-top: 22px; padding-bottom: 18px; }
+  .book__title { font-size: 26px; }
+  .book__title span { font-size: 38px; }
+  .side { gap: 14px; }
+  .branch { padding: 13px 18px 14px; }
+  .branch__title { font-size: 28px; }
+  .branch__points li { font-size: 16px; }
+  .practice { font-size: 13px; }
+}
+@media (max-width: 720px) {
+  body { padding: 0; background: var(--paper); }
+  .sheet { border-radius: 0; padding: 20px 16px 18px; box-shadow: none; }
+  .masthead { font-size: 10px; letter-spacing: 0.12em; }
+  .hero h1 { font-size: clamp(42px, 12vw, 70px); }
+  .hero__kicker { font-size: 10px; letter-spacing: 0.12em; }
+  .hero__sub { font-size: 15px; }
+  .map { display: flex; flex-direction: column; gap: 14px; }
+  .core { order: -1; }
+  .side { gap: 14px; width: 100%; }
+  .branch { padding: 14px 16px 15px; border-radius: 16px; }
+  .branch__title { font-size: 27px; }
+  .branch__points li { font-size: 16px; line-height: 1.4; }
+  .practice { font-size: 12.5px; }
+  .thesis__text { font-size: 23px; }
+  .colophon { font-size: 10px; letter-spacing: 0.08em; }
+  .core::before { width: 290px; }
+  .core::after { width: 320px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { background: var(--paper) !important; }
+  body { padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { width: 1500px; max-width: none; margin: 0 auto; padding: 22px 46px 16px; border-radius: 0; box-shadow: none; zoom: 0.52; }
+  .hero { padding-top: 8px; }
+  .hero h1 { font-size: 72px; }
+  .hero__sub { font-size: 17px; margin-top: 5px; }
+  .hero__kicker { font-size: 10.5px; margin-bottom: 4px; }
+  .map { display: grid; grid-template-columns: minmax(0, 1fr) 292px minmax(0, 1fr); column-gap: 62px; row-gap: 0; align-items: center; margin-top: 0; }
+  .wires { display: block; }
+  .core { grid-column: auto; order: 0; padding: 6px 0; }
+  .core::before { width: 330px; }
+  .core::after { width: 360px; }
+  .book { width: 250px; padding: 25px 20px 19px 32px; box-shadow: none; }
+  .book__title { font-size: 29px; }
+  .book__title span { font-size: 42px; }
+  .side { gap: 12px; }
+  .branch { padding: 11px 18px 12px; box-shadow: none; break-inside: avoid; }
+  .branch__title { font-size: 30px; }
+  .branch__points li { font-size: 16.5px; }
+  .practice { font-size: 13px; }
+  .thesis { margin-top: 10px; padding-top: 12px; }
+  .thesis__text { font-size: 25px; }
+  .colophon { margin-top: 10px; padding-top: 8px; }
+  .branch:hover { transform: none; }
+}
+  </style>
+</head>
+<body>
+  <!-- ШАБЛОН book-studio: 6 ветвей-заглушки. Замените тексты; число ветвей может быть 5–7. -->
+  <main class="sheet">
+    <header class="masthead">
+      <span class="masthead__brand">Карта идей</span>
+      <span class="masthead__meta">{{AUTHOR}} · {{ORIGINAL_TITLE}}</span>
+    </header>
+
+    <header class="hero">
+      <p class="hero__kicker">{{KICKER}}</p>
+      <h1><span class="mark">{{BOOK_TITLE}}</span></h1>
+      <p class="hero__sub">{{SUBTITLE}}</p>
+    </header>
+
+    <section class="map" aria-label="Карта идей книги «{{BOOK_TITLE}}»">
+      <h2 class="sr-only">Ветви карты идей</h2>
+      <svg class="wires" aria-hidden="true" focusable="false"></svg>
+
+      <div class="side side--left">
+        <article class="branch" data-side="left" aria-labelledby="branch-01">
+          <div class="branch__top">
+            <span class="branch__num">01</span>
+            <span class="branch__icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 5l2.5 8.5L27 16l-8.5 2.5L16 27l-2.5-8.5L5 16l8.5-2.5L16 5Z"/></svg></span>
+          </div>
+          <h3 class="branch__title" id="branch-01">Ветвь 1</h3>
+          <p class="branch__summary">Короткое пояснение ветви: что она означает и почему важна для книги.</p>
+          <ul class="branch__points">
+            <li>Тезис первый</li>
+            <li>Тезис второй</li>
+            <li>Тезис третий</li>
+            <li>Тезис четвёртый</li>
+            <li>Тезис пятый</li>
+          </ul>
+          <p class="branch__example">Например: конкретный пример или короткая ситуация из книги — одно-два предложения.</p>
+          <p class="practice"><span class="practice__label">Попробуйте</span> Практический вопрос или шаг</p>
+        </article>
+        <article class="branch" data-side="left" aria-labelledby="branch-02">
+          <div class="branch__top">
+            <span class="branch__num">02</span>
+            <span class="branch__icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 5l2.5 8.5L27 16l-8.5 2.5L16 27l-2.5-8.5L5 16l8.5-2.5L16 5Z"/></svg></span>
+          </div>
+          <h3 class="branch__title" id="branch-02">Ветвь 2</h3>
+          <p class="branch__summary">Короткое пояснение ветви: что она означает и почему важна для книги.</p>
+          <ul class="branch__points">
+            <li>Тезис первый</li>
+            <li>Тезис второй</li>
+            <li>Тезис третий</li>
+            <li>Тезис четвёртый</li>
+            <li>Тезис пятый</li>
+          </ul>
+          <p class="branch__example">Например: конкретный пример или короткая ситуация из книги — одно-два предложения.</p>
+          <p class="practice"><span class="practice__label">Попробуйте</span> Практический вопрос или шаг</p>
+        </article>
+        <article class="branch" data-side="left" aria-labelledby="branch-03">
+          <div class="branch__top">
+            <span class="branch__num">03</span>
+            <span class="branch__icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 5l2.5 8.5L27 16l-8.5 2.5L16 27l-2.5-8.5L5 16l8.5-2.5L16 5Z"/></svg></span>
+          </div>
+          <h3 class="branch__title" id="branch-03">Ветвь 3</h3>
+          <p class="branch__summary">Короткое пояснение ветви: что она означает и почему важна для книги.</p>
+          <ul class="branch__points">
+            <li>Тезис первый</li>
+            <li>Тезис второй</li>
+            <li>Тезис третий</li>
+            <li>Тезис четвёртый</li>
+            <li>Тезис пятый</li>
+          </ul>
+          <p class="branch__example">Например: конкретный пример или короткая ситуация из книги — одно-два предложения.</p>
+          <p class="practice"><span class="practice__label">Попробуйте</span> Практический вопрос или шаг</p>
+        </article>
+      </div>
+
+      <div class="core">
+        <div class="book" role="img" aria-label="Обложка книги «{{BOOK_TITLE}}», автор {{AUTHOR}}">
+          <span class="book__author" aria-hidden="true">{{AUTHOR}}</span>
+          <span class="book__rule" aria-hidden="true"></span>
+          <p class="book__title" aria-hidden="true">{{BOOK_TITLE}}</p>
+          <span class="book__orig" aria-hidden="true">{{ORIGINAL_TITLE}}</span>
+          <span class="book__rule" aria-hidden="true"></span>
+          <span class="book__sub" aria-hidden="true">{{SUBTITLE}}</span>
+          <span class="book__star" aria-hidden="true">✦</span>
+        </div>
+      </div>
+
+      <div class="side side--right">
+        <article class="branch" data-side="right" aria-labelledby="branch-04">
+          <div class="branch__top">
+            <span class="branch__num">04</span>
+            <span class="branch__icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 5l2.5 8.5L27 16l-8.5 2.5L16 27l-2.5-8.5L5 16l8.5-2.5L16 5Z"/></svg></span>
+          </div>
+          <h3 class="branch__title" id="branch-04">Ветвь 4</h3>
+          <p class="branch__summary">Короткое пояснение ветви: что она означает и почему важна для книги.</p>
+          <ul class="branch__points">
+            <li>Тезис первый</li>
+            <li>Тезис второй</li>
+            <li>Тезис третий</li>
+            <li>Тезис четвёртый</li>
+            <li>Тезис пятый</li>
+          </ul>
+          <p class="branch__example">Например: конкретный пример или короткая ситуация из книги — одно-два предложения.</p>
+          <p class="practice"><span class="practice__label">Попробуйте</span> Практический вопрос или шаг</p>
+        </article>
+        <article class="branch" data-side="right" aria-labelledby="branch-05">
+          <div class="branch__top">
+            <span class="branch__num">05</span>
+            <span class="branch__icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 5l2.5 8.5L27 16l-8.5 2.5L16 27l-2.5-8.5L5 16l8.5-2.5L16 5Z"/></svg></span>
+          </div>
+          <h3 class="branch__title" id="branch-05">Ветвь 5</h3>
+          <p class="branch__summary">Короткое пояснение ветви: что она означает и почему важна для книги.</p>
+          <ul class="branch__points">
+            <li>Тезис первый</li>
+            <li>Тезис второй</li>
+            <li>Тезис третий</li>
+            <li>Тезис четвёртый</li>
+            <li>Тезис пятый</li>
+          </ul>
+          <p class="branch__example">Например: конкретный пример или короткая ситуация из книги — одно-два предложения.</p>
+          <p class="practice"><span class="practice__label">Попробуйте</span> Практический вопрос или шаг</p>
+        </article>
+        <article class="branch" data-side="right" aria-labelledby="branch-06">
+          <div class="branch__top">
+            <span class="branch__num">06</span>
+            <span class="branch__icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 5l2.5 8.5L27 16l-8.5 2.5L16 27l-2.5-8.5L5 16l8.5-2.5L16 5Z"/></svg></span>
+          </div>
+          <h3 class="branch__title" id="branch-06">Ветвь 6</h3>
+          <p class="branch__summary">Короткое пояснение ветви: что она означает и почему важна для книги.</p>
+          <ul class="branch__points">
+            <li>Тезис первый</li>
+            <li>Тезис второй</li>
+            <li>Тезис третий</li>
+            <li>Тезис четвёртый</li>
+            <li>Тезис пятый</li>
+          </ul>
+          <p class="branch__example">Например: конкретный пример или короткая ситуация из книги — одно-два предложения.</p>
+          <p class="practice"><span class="practice__label">Попробуйте</span> Практический вопрос или шаг</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="thesis" aria-labelledby="thesis-title">
+      <h2 class="thesis__label" id="thesis-title">Главная мысль</h2>
+      <p class="thesis__text">{{MAIN_THESIS}}</p>
+    </section>
+
+    <footer class="colophon">
+      <span>Карта идей · «{{BOOK_TITLE}}» · {{AUTHOR}}</span>
+      <span>6 ветвей · 30 тезисов · 6 примеров · 6 практик</span>
+    </footer>
+  </main>
+
+  <script>
+(function () {
+    var map = document.querySelector('.map');
+    var wires = map.querySelector('.wires');
+    var book = map.querySelector('.book');
+    var branches = Array.prototype.slice.call(map.querySelectorAll('.branch'));
+    function verticalAnchor(side, i, n) {
+      var start = side === 'left' ? 0.26 : 0.16;
+      var end = side === 'left' ? 0.74 : 0.85;
+      if (n <= 1) return 0.5;
+      return start + (end - start) * (i / (n - 1));
+    }
+    function drawWires() {
+      var box = map.getBoundingClientRect();
+      var w = box.width;
+      var h = box.height;
+      if (w < 1 || h < 1 || window.getComputedStyle(wires).display === 'none') { wires.innerHTML = ''; return; }
+      wires.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      wires.setAttribute('width', w);
+      wires.setAttribute('height', h);
+      wires.setAttribute('preserveAspectRatio', 'none');
+      var b = book.getBoundingClientRect();
+      var left = b.left - box.left;
+      var right = b.right - box.left;
+      var top = b.top - box.top;
+      var out = [];
+      ['left', 'right'].forEach(function (side) {
+        var group = branches.filter(function (el) { return el.getAttribute('data-side') === side; });
+        group.forEach(function (el, i) {
+          var r = el.getBoundingClientRect();
+          var sx = side === 'left' ? r.right - box.left : r.left - box.left;
+          var sy = r.top - box.top + r.height / 2;
+          var ex = side === 'left' ? left : right;
+          var ey = top + b.height * verticalAnchor(side, i, group.length);
+          var gap = Math.abs(ex - sx);
+          var bend = Math.max(20, Math.min(gap * 0.58, 72));
+          var c1 = sx + (side === 'left' ? bend : -bend);
+          var c2 = ex - (side === 'left' ? bend : -bend);
+          var d = 'M ' + sx.toFixed(2) + ' ' + sy.toFixed(2) + ' C ' + c1.toFixed(2) + ' ' + sy.toFixed(2) + ', ' + c2.toFixed(2) + ' ' + ey.toFixed(2) + ', ' + ex.toFixed(2) + ' ' + ey.toFixed(2);
+          var color = side === 'left' ? '#1C4654' : '#0C6F66';
+          out.push('<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.7" stroke-linecap="round" opacity="0.78"></path>');
+          out.push('<circle cx="' + sx.toFixed(2) + '" cy="' + sy.toFixed(2) + '" r="4.2" fill="#F6F1E7" stroke="' + color + '" stroke-width="1.8"></circle>');
+          out.push('<circle cx="' + ex.toFixed(2) + '" cy="' + ey.toFixed(2) + '" r="3.2" fill="' + color + '"></circle>');
+        });
+      });
+      wires.innerHTML = out.join('');
+    }
+    var pending = 0;
+    function schedule() { if (pending) return; pending = window.requestAnimationFrame(function () { pending = 0; drawWires(); }); }
+    window.addEventListener('resize', schedule);
+    window.addEventListener('load', schedule);
+    window.addEventListener('beforeprint', drawWires);
+    window.addEventListener('afterprint', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(schedule).observe(map);
+    drawWires();
+  })();
+  </script>
+</body>
+</html>

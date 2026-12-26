@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Книжная мастерская",
+    "description": "Универсальный разбор книги: /mindmap, /comic, /onepager, /flashcards, /weekplan, /quiz, /bookdeep, /booktranslate, /bookexport и /bookhelp. Готовые HTML-шаблоны, автопроверка, PNG/PDF-экспорт, глубокий разбор для Obsidian с Mermaid, переводы ru/en/zh/ar/fa, 30–36 интерактивных карточек с интервальным повторением и викторины. Интерфейс и документация — на русском, английском и китайском. Экспорт работает локально через Chrome; нужны Node.js 22+ и DSH."
+  }
+}

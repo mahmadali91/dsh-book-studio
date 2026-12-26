@@ -1,0 +1,66 @@
+{
+  "name": "dsh-book-studio",
+  "version": "3.0.0",
+  "description": "Book Studio 3.0 — universal DeepSeek Harness toolkit for books: mindmap, comic, onepager, flashcards with spaced repetition, weekplan, quiz, deep Obsidian notes, translation (ru/en/zh/ar/fa), HTML validation and local PNG/PDF export.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./prompts": "./prompts.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "prompts.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "scripts",
+    "templates",
+    "vendor",
+    "README.en.md",
+    "README.zh.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "prepublishOnly": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.5",
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT",
+  "author": "mahmadali91",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mahmadali91/dsh-book-studio.git"
+  },
+  "homepage": "https://github.com/mahmadali91/dsh-book-studio#readme",
+  "bugs": {
+    "url": "https://github.com/mahmadali91/dsh-book-studio/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "book",
+    "books",
+    "mindmap",
+    "flashcards",
+    "translation",
+    "obsidian",
+    "mermaid",
+    "spaced-repetition"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Book Studio",
+    "description": "A universal book toolkit: /mindmap, /comic, /onepager, /flashcards, /weekplan, /quiz, /bookdeep, /booktranslate, /bookexport and /bookhelp. It includes HTML templates, automatic validation, PNG/PDF export, deep evidence-based notes for Obsidian with Mermaid, translation for Russian, English, Chinese, Arabic and Persian, 30–36 flashcards with local spaced repetition, and interactive quizzes. Interface and documentation are available in Russian, English and Chinese. Export runs locally through Chrome; requires Node.js 22+ and DSH."
+  }
+}

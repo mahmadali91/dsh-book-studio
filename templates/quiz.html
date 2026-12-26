@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{QUIZ_TITLE}} — {{BOOK_TITLE}}</title>
+  <meta name="description" content="Интерактивная викторина по книге «{{BOOK_TITLE}}»: вопросы, объяснения и ссылки на главы.">
+  <style>
+    :root { --paper:#f6f1e7; --ink:#172a33; --muted:#5e7479; --teal:#0f766e; --teal-soft:#e3f1ed; --gold:#c9952e; --line:rgba(23,42,51,.16); --white:#fffdf8; }
+    * { box-sizing: border-box; }
+    html { background: #e8e3d7; }
+    body { margin:0; padding:24px; background: radial-gradient(circle at 20% 10%, #fbf7ee, transparent 45%), radial-gradient(circle at 85% 85%, #edf4ef, transparent 40%), #ebe6da; color:var(--ink); font-family:"Georgia","Times New Roman",serif; }
+    .sheet { width:900px; max-width:100%; margin:0 auto; padding:28px 58px 24px; border:1px solid rgba(23,42,51,.12); border-radius:4px; background-color:var(--paper); background-image:radial-gradient(rgba(23,42,51,.09) .8px, transparent .8px); background-size:18px 18px; box-shadow:0 14px 34px rgba(23,42,51,.12); }
+    .topline { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 20px; padding-bottom:12px; border-bottom:1px solid var(--line); font:700 11px/1.2 "Helvetica Neue",Arial,sans-serif; text-transform:uppercase; letter-spacing:.13em; color:var(--muted); }
+    .hero { padding:22px 0 18px; border-bottom:1px solid var(--line); }
+    .eyebrow { margin:0 0 8px; color:var(--teal); font:700 12px/1.2 "Helvetica Neue",Arial,sans-serif; text-transform:uppercase; letter-spacing:.16em; }
+    h1 { margin:0 0 6px; font-size:clamp(42px,6.3vw,62px); font-weight:400; line-height:1.04; letter-spacing:-.025em; }
+    .lead { margin:0; max-width:690px; color:#39545b; font-size:19px; line-height:1.45; font-style:italic; }
+    .quiz-app { padding-top:18px; }
+    .quiz-meta { display:flex; justify-content:space-between; gap:12px; font:700 12px/1.2 "Helvetica Neue",Arial,sans-serif; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); }
+    .progress { height:5px; margin:10px 0 18px; border-radius:99px; background:#dfe8e3; overflow:hidden; }
+    .progress span { display:block; width:0; height:100%; background:var(--teal); transition:width .22s ease; }
+    .question-card { padding:6px 0 0; }
+    .question-text { margin:0 0 16px; font-size:clamp(27px,3.4vw,38px); font-weight:400; line-height:1.18; letter-spacing:-.015em; text-wrap:balance; }
+    .options { display:grid; gap:10px; }
+    .option { width:100%; display:flex; align-items:flex-start; gap:12px; padding:13px 16px; border:1px solid #c5d5cf; border-radius:10px; background:var(--white); color:var(--ink); text-align:left; font:500 18px/1.35 "Georgia","Times New Roman",serif; cursor:pointer; transition:border-color .15s ease, background .15s ease, transform .15s ease; }
+    .option::before { content:""; flex:0 0 15px; width:15px; height:15px; margin-top:4px; border:2px solid #7b9794; border-radius:50%; background:#fff; }
+    .option:hover:not(:disabled) { border-color:var(--teal); transform:translateX(2px); }
+    .option:focus-visible, .btn:focus-visible { outline:3px solid rgba(15,118,110,.35); outline-offset:3px; }
+    .option.is-selected { border-color:var(--teal); background:var(--teal-soft); }
+    .option.is-selected::before { border-color:var(--teal); background:radial-gradient(circle, var(--teal) 0 45%, transparent 50%); }
+    .option.is-correct { border-color:var(--teal); background:#d9f0e7; }
+    .option.is-correct::before { border-color:var(--teal); background:var(--teal); }
+    .option.is-wrong { border-color:#c96c58; background:#fae7e1; }
+    .option.is-wrong::before { border-color:#c96c58; background:#c96c58; }
+    .option:disabled { cursor:default; opacity:1; }
+    .feedback { margin:14px 0 0; padding:14px 17px 13px; border-left:4px solid var(--teal); border-radius:0 8px 8px 0; background:#e3f1ed; }
+    .feedback.is-wrong { border-left-color:#c96c58; background:#fae7e1; }
+    .feedback p { margin:0; }
+    .feedback__title { font:700 12px/1.2 "Helvetica Neue",Arial,sans-serif; text-transform:uppercase; letter-spacing:.13em; }
+    .feedback__text { margin-top:5px !important; font-size:17px; line-height:1.42; }
+    .feedback__source { margin-top:6px !important; color:var(--muted); font:12px/1.3 "Helvetica Neue",Arial,sans-serif; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+    .btn { padding:11px 19px; border:1px solid #bfcec9; border-radius:8px; background:var(--white); color:var(--ink); font:700 14px/1.2 "Helvetica Neue",Arial,sans-serif; letter-spacing:.02em; cursor:pointer; }
+    .btn:hover { border-color:var(--teal); }
+    .btn:disabled { opacity:.45; cursor:not-allowed; }
+    .btn--primary { border-color:var(--teal); background:var(--teal); color:#fff; }
+    .result { padding:24px 0 10px; text-align:center; }
+    .result__score { margin:0 0 6px; color:var(--teal); font-size:64px; line-height:1; }
+    .result__text { margin:0 auto 20px; max-width:620px; color:#39545b; font-size:20px; line-height:1.45; font-style:italic; }
+    .quiz-app.is-finished .quiz-meta, .quiz-app.is-finished .progress, .quiz-app.is-finished .question-card { display:none; }
+    .colophon { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 18px; margin-top:20px; padding-top:10px; border-top:1px solid rgba(23,42,51,.18); font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); }
+    .print-only { display:none; }
+    @media (max-width:820px) {
+      body { padding:0; background:var(--paper); }
+      .sheet { width:100%; padding:22px 20px 20px; border-radius:0; box-shadow:none; }
+      h1 { font-size:44px; }
+      .lead { font-size:17px; }
+      .question-text { font-size:29px; }
+      .option { font-size:16.5px; padding:12px 14px; }
+      .option::before { flex-basis:14px; width:14px; height:14px; }
+      .feedback__text { font-size:16px; }
+    }
+    @media print {
+      @page { size:A4 portrait; margin:16mm 15mm; }
+      html, body { background:#fff !important; }
+      body { padding:0; color:#172a33; }
+      .sheet { width:auto; max-width:none; margin:0; padding:0; border:0; background:#fff; box-shadow:none; }
+      .topline, .hero, .quiz-app, .colophon { display:none; }
+      .print-only { display:block; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+  </style>
+</head>
+<body>
+  <!-- ШАБЛОН book-studio quiz: 15 вопросов-заглушек. Замените массив questions; вопросов может быть 15–30. -->
+  <main class="sheet">
+    <header class="topline">
+      <span>Книжная мастерская · Викторина</span>
+      <span>{{AUTHOR}} · {{BOOK_TITLE}}</span>
+    </header>
+
+    <header class="hero">
+      <p class="eyebrow">{{QUIZ_KICKER}}</p>
+      <h1>{{QUIZ_TITLE}}</h1>
+      <p class="lead">{{QUIZ_INTRO}}</p>
+    </header>
+
+    <section class="quiz-app" id="quiz" aria-labelledby="questionText">
+      <div class="quiz-meta"><span id="qCounter"></span><span id="scoreLive" aria-live="polite">Верно: 0</span></div>
+      <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
+
+      <article class="question-card">
+        <h2 class="question-text" id="questionText" tabindex="-1"></h2>
+        <div class="options" id="options" role="group" aria-labelledby="questionText"></div>
+        <div class="feedback" id="feedback" hidden><p class="feedback__title" id="feedbackTitle"></p><p class="feedback__text" id="feedbackText"></p><p class="feedback__source" id="feedbackSource"></p></div>
+        <div class="actions">
+          <button class="btn btn--primary" id="checkBtn" type="button" disabled>Проверить</button>
+          <button class="btn" id="nextBtn" type="button" hidden>Следующий вопрос →</button>
+        </div>
+      </article>
+
+      <section class="result" id="result" hidden aria-live="polite">
+        <p class="eyebrow">Результат</p>
+        <p class="result__score" id="resultScore"></p>
+        <p class="result__text" id="resultText"></p>
+        <button class="btn btn--primary" id="restartBtn" type="button">Пройти ещё раз</button>
+      </section>
+    </section>
+
+    <footer class="colophon">
+      <span>Викторина · «{{BOOK_TITLE}}» · {{AUTHOR}}</span>
+      <span>{{QUIZ_COUNT}} вопросов · проверка понимания</span>
+    </footer>
+  </main>
+
+  <section class="print-only" id="printList" aria-hidden="true"></section>
+
+  <script>
+var questions = [
+  {
+    "q": "Вопрос 1: о чём эта книга?",
+    "options": [
+      "Правильный ответ",
+      "Неверный ответ",
+      "Ещё один неверный"
+    ],
+    "answer": 0,
+    "explain": "Объясните своими словами, почему этот ответ верен.",
+    "src": "Глава 1"
+  },
+  {
+    "q": "Вопрос 2: какая идея здесь главная?",
+    "options": [
+      "Вариант A",
+      "Вариант B",
+      "Вариант C",
+      "Вариант D"
+    ],
+    "answer": 1,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Глава 2"
+  },
+  {
+    "q": "Вопрос 3: что автор советует делать?",
+    "options": [
+      "Вариант A",
+      "Вариант B",
+      "Вариант C"
+    ],
+    "answer": 2,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Глава 3"
+  },
+  {
+    "q": "Вопрос 4: что из перечисленного неверно?",
+    "options": [
+      "Вариант A",
+      "Вариант B",
+      "Вариант C",
+      "Вариант D"
+    ],
+    "answer": 0,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Глава 4"
+  },
+  {
+    "q": "Вопрос 5: как называется приём?",
+    "options": [
+      "Вариант A",
+      "Вариант B"
+    ],
+    "answer": 1,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Глава 5"
+  },
+  {
+    "q": "Вопрос 6: что помогает лучше понять мысль?",
+    "options": [
+      "Вариант A",
+      "Вариант B",
+      "Вариант C"
+    ],
+    "answer": 1,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Глава 6"
+  },
+  {
+    "q": "Вопрос 7: какой шаг идёт первым?",
+    "options": [
+      "Вариант A",
+      "Вариант B",
+      "Вариант C",
+      "Вариант D"
+    ],
+    "answer": 2,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Глава 7"
+  },
+  {
+    "q": "Вопрос 8: что утверждает автор?",
+    "options": [
+      "Вариант A",
+      "Вариант B",
+      "Вариант C"
+    ],
+    "answer": 0,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Глава 8"
+  },
+  {
+    "q": "Вопрос 9: что верно для этого метода?",
+    "options": [
+      "Вариант A",
+      "Вариант B",
+      "Вариант C",
+      "Вариант D"
+    ],
+    "answer": 3,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Глава 9"
+  },
+  {
+    "q": "Вопрос 10: что автор считает главным?",
+    "options": [
+      "Вариант A",
+      "Вариант B",
+      "Вариант C"
+    ],
+    "answer": 1,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Глава 10"
+  },
+  {
+    "q": "Вопрос 11: как проверить понимание?",
+    "options": [
+      "Вариант A",
+      "Вариант B",
+      "Вариант C"
+    ],
+    "answer": 0,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Глава 11"
+  },
+  {
+    "q": "Вопрос 12: что запомнить из финала?",
+    "options": [
+      "Вариант A",
+      "Вариант B",
+      "Вариант C",
+      "Вариант D"
+    ],
+    "answer": 2,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Заключение"
+  },
+  {
+    "q": "Вопрос 13: как применить эту идею на практике?",
+    "options": [
+      "Вариант A",
+      "Вариант B",
+      "Вариант C"
+    ],
+    "answer": 0,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Глава 12"
+  },
+  {
+    "q": "Вопрос 14: что проверить перед окончательным выводом?",
+    "options": [
+      "Вариант A",
+      "Вариант B",
+      "Вариант C",
+      "Вариант D"
+    ],
+    "answer": 3,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Заключение"
+  },
+  {
+    "q": "Вопрос 15: что спросить себя после прочтения?",
+    "options": [
+      "Вариант A",
+      "Вариант B"
+    ],
+    "answer": 1,
+    "explain": "Короткое объяснение с опорой на текст.",
+    "src": "Заключение"
+  }
+];
+
+(function () {
+  var app = document.getElementById('quiz');
+  var qText = document.getElementById('questionText');
+  var optionsEl = document.getElementById('options');
+  var checkBtn = document.getElementById('checkBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var feedback = document.getElementById('feedback');
+  var feedbackTitle = document.getElementById('feedbackTitle');
+  var feedbackText = document.getElementById('feedbackText');
+  var feedbackSource = document.getElementById('feedbackSource');
+  var qCounter = document.getElementById('qCounter');
+  var scoreLive = document.getElementById('scoreLive');
+  var progressFill = document.getElementById('progressFill');
+  var result = document.getElementById('result');
+  var resultScore = document.getElementById('resultScore');
+  var resultText = document.getElementById('resultText');
+  var restartBtn = document.getElementById('restartBtn');
+  var printList = document.getElementById('printList');
+  var state = { idx: 0, score: 0, selected: null, checked: false };
+
+  function current() { return questions[state.idx]; }
+
+  function renderQuestion() {
+    var q = current();
+    app.classList.remove('is-finished');
+    result.hidden = true;
+    qText.textContent = q.q;
+    qCounter.textContent = ('0' + (state.idx + 1)).slice(-2) + ' / ' + ('0' + questions.length).slice(-2);
+    scoreLive.textContent = 'Верно: ' + state.score;
+    progressFill.style.width = (state.idx / questions.length * 100) + '%';
+    optionsEl.innerHTML = '';
+    feedback.hidden = true;
+    checkBtn.disabled = true;
+    checkBtn.hidden = false;
+    nextBtn.hidden = true;
+    state.selected = null;
+    state.checked = false;
+    q.options.forEach(function (option, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'option';
+      b.textContent = option;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { selectOption(i); });
+      optionsEl.appendChild(b);
+    });
+    try { qText.focus({ preventScroll: true }); } catch (e) { qText.focus(); }
+  }
+
+  function selectOption(i) {
+    if (state.checked) return;
+    state.selected = i;
+    Array.prototype.forEach.call(optionsEl.children, function (b, j) {
+      b.classList.toggle('is-selected', j === i);
+      b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+    });
+    checkBtn.disabled = false;
+  }
+
+  function checkAnswer() {
+    if (state.checked || state.selected === null) return;
+    state.checked = true;
+    var q = current();
+    var correct = state.selected === q.answer;
+    if (correct) state.score++;
+    Array.prototype.forEach.call(optionsEl.children, function (b, j) {
+      b.disabled = true;
+      if (j === q.answer) b.classList.add('is-correct');
+      else if (j === state.selected) b.classList.add('is-wrong');
+    });
+    feedback.classList.toggle('is-wrong', !correct);
+    feedbackTitle.textContent = correct ? 'Верно!' : 'Не совсем';
+    feedbackText.textContent = q.explain || '';
+    feedbackSource.textContent = q.src ? 'Источник: ' + q.src : '';
+    feedback.hidden = false;
+    scoreLive.textContent = 'Верно: ' + state.score;
+    checkBtn.hidden = true;
+    nextBtn.hidden = false;
+    nextBtn.textContent = state.idx === questions.length - 1 ? 'Показать результат →' : 'Следующий вопрос →';
+    nextBtn.focus();
+  }
+
+  function showResult() {
+    app.classList.add('is-finished');
+    result.hidden = false;
+    progressFill.style.width = '100%';
+    qCounter.textContent = questions.length + ' / ' + questions.length;
+    var pct = Math.round(state.score / questions.length * 100);
+    resultScore.textContent = state.score + ' из ' + questions.length;
+    resultText.textContent = pct >= 85 ? 'Отлично: вы уверенно держите главную мысль книги.' : pct >= 60 ? 'Хорошо. Загляните в объяснения к вопросам, где ошиблись.' : 'Пока непросто. Перечитайте карту и попробуйте ещё раз — вопросы помогут заметить пробелы.';
+    restartBtn.focus();
+  }
+
+  function nextQuestion() {
+    if (state.idx < questions.length - 1) { state.idx++; renderQuestion(); }
+    else showResult();
+  }
+
+  function resetQuiz() {
+    state.idx = 0; state.score = 0; state.selected = null; state.checked = false;
+    renderQuestion();
+  }
+
+  function buildPrintList() {
+    var wrap = document.createElement('div');
+    var h = document.createElement('h1');
+    h.textContent = '{{QUIZ_TITLE}} — вопросы и ответы';
+    wrap.appendChild(h);
+    questions.forEach(function (q, i) {
+      var block = document.createElement('div');
+      block.className = 'print-q';
+      var t = document.createElement('h3');
+      t.textContent = (i + 1) + '. ' + q.q;
+      block.appendChild(t);
+      q.options.forEach(function (o, j) {
+        var p = document.createElement('p');
+        p.textContent = (j === q.answer ? '✓ ' : '· ') + o;
+        block.appendChild(p);
+      });
+      var e = document.createElement('p');
+      e.textContent = 'Почему: ' + q.explain + (q.src ? ' (' + q.src + ')' : '');
+      block.appendChild(e);
+      wrap.appendChild(block);
+    });
+    printList.innerHTML = '';
+    printList.appendChild(wrap);
+  }
+
+  checkBtn.addEventListener('click', checkAnswer);
+  nextBtn.addEventListener('click', nextQuestion);
+  restartBtn.addEventListener('click', resetQuiz);
+  buildPrintList();
+  renderQuestion();
+})();
+  </script>
+</body>
+</html>

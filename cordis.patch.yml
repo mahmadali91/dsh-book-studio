@@ -1,0 +1,5 @@
+# «Книжная мастерская» 3.0: регистрирует Host-плагин с десятью слэш-командами.
+- insert:
+    - id: book-studio
+      name: dsh-book-studio
+      config: {}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "图书工坊",
+    "description": "通用图书分析工具包：/mindmap、/comic、/onepager、/flashcards、/weekplan、/quiz、/bookdeep、/booktranslate、/bookexport 和 /bookhelp。提供 HTML 模板、自动校验、PNG/PDF 导出、适合 Obsidian 的深度证据笔记与 Mermaid 图、俄语/英语/中文/阿拉伯语/波斯语翻译、30–36 张带间隔复习的卡片和互动测验。界面和文档支持俄语、英语和中文。导出通过本地 Chrome 完成；需要 Node.js 22+ 和 DSH。"
+  }
+}
