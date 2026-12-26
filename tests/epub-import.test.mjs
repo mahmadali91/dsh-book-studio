@@ -61,6 +61,7 @@ test('epub2 import extracts metadata, TOC, chapters, MathML formulas, inline SVG
     assert.equal(visuals.images[0].alt, 'Схема площади круга');
     assert.equal(visuals.images[0].occurrences[0].chapter, 1);
     assert.equal(visuals.images[1].occurrences[0].chapter, 2);
+    assert.ok(visuals.images[1].bytes > 5000, 'revenue chart must be a real, non-blank test image');
 
     const txt1 = await readFile(join(out, 'chapters', '01.txt'), 'utf8');
     const txt2 = await readFile(join(out, 'chapters', '02.txt'), 'utf8');
