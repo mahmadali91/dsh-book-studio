@@ -58,7 +58,7 @@ export const COMMAND_SPECS = [
   {
     name: 'mindmap',
     description: 'Карта идей книги — визуальная схема в HTML',
-    input: { hint: '[книга или файл]', attachments: true },
+    input: { hint: '[книга или файл] [--theme <id>]', attachments: true },
     requiresGoal: false,
     buildPrompt: buildMindmapPrompt,
     usage: 'Нужна книга: прикрепите файл или напишите название. Пример: /mindmap Думай и богатей',
@@ -67,7 +67,7 @@ export const COMMAND_SPECS = [
   {
     name: 'comic',
     description: 'Книга в комиксе — сценарий и иллюстрации',
-    input: { hint: '[книга или эпизод + файл]', attachments: true },
+    input: { hint: '[книга или эпизод + файл] [--theme <id>]', attachments: true },
     requiresGoal: false,
     buildPrompt: buildComicPrompt,
     usage: 'Нужна книга или эпизод: прикрепите файл или напишите после команды. Пример: /comic Думай и богатей — история Дарби',
@@ -76,7 +76,7 @@ export const COMMAND_SPECS = [
   {
     name: 'onepager',
     description: 'Один лист: шаги к цели по книге',
-    input: { hint: '<цель и срок> — книгу прикрепите файлом', attachments: true },
+    input: { hint: '<цель и срок> — книгу прикрепите файлом [--theme <id>]', attachments: true },
     requiresGoal: true,
     buildPrompt: buildOnepagerPrompt,
     usage: 'Нужны цель и срок. Пример: /onepager Думай и богатей → заработать 30 000 ₽ на съёмках до 1 июня. Книгу можно прикрепить файлом.',
@@ -85,7 +85,7 @@ export const COMMAND_SPECS = [
   {
     name: 'flashcards',
     description: 'Карточки для повторения: HTML и CSV для Anki',
-    input: { hint: '[книга или файл] [— N карточек]', attachments: true },
+    input: { hint: '[книга или файл] [— N карточек] [--theme <id>]', attachments: true },
     requiresGoal: false,
     buildPrompt: buildFlashcardsPrompt,
     usage: 'Нужна книга: прикрепите файл или напишите название. Пример: /flashcards Думай и богатей — 22 карточки',
@@ -94,7 +94,7 @@ export const COMMAND_SPECS = [
   {
     name: 'quiz',
     description: 'Викторина по книге: интерактивный HTML-тест с объяснениями',
-    input: { hint: '[книга или файл]', attachments: true },
+    input: { hint: '[книга или файл] [--theme <id>]', attachments: true },
     requiresGoal: false,
     buildPrompt: buildBookQuizPrompt,
     usage: 'Нужна книга: прикрепите файл или напишите название. Пример: /quiz Думай и богатей',
@@ -103,7 +103,7 @@ export const COMMAND_SPECS = [
   {
     name: 'weekplan',
     description: 'План на неделю: пошаговый план действий по книге',
-    input: { hint: '<цель и срок> — книгу прикрепите файлом', attachments: true },
+    input: { hint: '<цель и срок> — книгу прикрепите файлом [--theme <id>]', attachments: true },
     requiresGoal: true,
     buildPrompt: buildWeekplanPrompt,
     usage: 'Нужны цель и срок. Пример: /weekplan Думай и богатей → первый заказ на съёмку кофеен за 7 дней. Книгу можно прикрепить файлом.',
@@ -123,9 +123,9 @@ export const BOOKTRANSLATE_SPEC = {
 
 export const BOOKALL_SPEC = {
   name: 'bookall',
-  description: 'Полный цикл одной командой: глубокий разбор, 6 материалов, визуалы, перевод по --lang',
-  input: { hint: '[книга или файл] [→ цель и срок] [--lang en,zh]', attachments: true },
-  usage: 'Запустите полный цикл: /bookall <книга или файл> [→ цель и срок] [--lang en,zh]. Пример: /bookall Думай и богатей → применить идеи за 7 дней. PDF/EPUB можно прикрепить файлом.',
+  description: 'Полный цикл одной командой: глубокий разбор, 6 материалов, index.html, визуалы, тема и перевод по --lang',
+  input: { hint: '[книга или файл] [→ цель и срок] [--theme <id>] [--lang en,zh]', attachments: true },
+  usage: 'Запустите полный цикл: /bookall <книга или файл> [→ цель и срок] [--theme <id>] [--lang en,zh]. Пример: /bookall Думай и богатей → применить идеи за 7 дней. PDF/EPUB можно прикрепить файлом.',
   accepted: 'Полный цикл: задание передано ассистенту.\nДальше — book-studio/<slug>/full-report.md и все материалы Мастерской.',
 };
 

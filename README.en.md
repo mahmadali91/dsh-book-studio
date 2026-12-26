@@ -1,4 +1,4 @@
-# Book Studio · dsh-book-studio 3.3
+# Book Studio · dsh-book-studio 3.3.1
 
 ![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 61 passed](https://img.shields.io/badge/tests-61%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
 
@@ -41,7 +41,7 @@ Reload the plugin or restart DSH if needed. Type a command first in the message 
 
 | Command | Purpose | Output |
 |---|---|---|
-| `/bookall [book or file] [→ goal and deadline] [--lang en,zh]` | **Everything in one run:** EPUB import → deep analysis → visuals → mindmap, comic, onepager, flashcards, weekplan, quiz → validation and export → report; translations for `--lang` languages | `book-studio/<slug>/full-report.md` + `progress-all.md` + the whole pack |
+| `/bookall [book or file] [→ goal and deadline] [--theme <id>] [--lang en,zh]` | **Everything in one run:** EPUB import → deep analysis → visuals → mindmap, comic, onepager, flashcards, weekplan, quiz → clickable overview index.html → validation and export → report; book theme and translations for `--lang` languages | `book-studio/<slug>/index.html` + `full-report.md` + `progress-all.md` + the whole pack |
 | `/mindmap [book or file]` | Idea map: 5–7 branches with an explanation, 5–6 points and an example each | mindmap.html + PNG/PDF |
 | `/comic [book or episode]` | One vivid story as a 4–6 panel comic with an analysis of the techniques | comic.html + PNG/PDF |
 | `/onepager <book> → <goal and deadline>` | One printable A4 page with 5–7 action steps and examples | onepager.html + PNG/PDF |
@@ -60,17 +60,18 @@ Reload the plugin or restart DSH if needed. Type a command first in the message 
 
 1. deterministic EPUB import (when an EPUB is attached);
 2. `/bookdeep`: analysis.md, map.md with Mermaid, notes/, reading-plan.md, visuals.md;
-3. `/mindmap`, `/comic`, `/onepager`, `/flashcards`, `/weekplan`, `/quiz` — each validated and exported to PNG/PDF;
+3. `/mindmap`, `/comic`, `/onepager`, `/flashcards`, `/weekplan`, `/quiz` — in one chosen theme, each validated and exported to PNG/PDF;
 4. analysis of key formulas, diagrams, charts, tables and illustrations;
-5. `progress-all.md` and the final `full-report.md` with statuses, files and conclusions;
-6. translation via `/booktranslate` for every `--lang` language (full translation in chunks).
+5. the clickable overview `index.html` from `templates/overview.html`: six cards with SVG icons, the whole card is a link, while PDF/PNG/CSV stay separate links;
+6. `progress-all.md` and the final `full-report.md` with statuses, files and conclusions;
+7. translation via `/booktranslate` for every `--lang` language (full translation in chunks).
 
 Examples:
 
 ```text
 /bookall Think and Grow Rich
-/bookall book.epub --lang en,zh
-/bookall book.epub → apply the ideas in 7 days
+/bookall book.epub --theme children --lang en,zh
+/bookall book.epub --theme children → apply the ideas in 7 days
 ```
 
 Without a goal/deadline, the command assumes “understand the book and apply its key ideas in 7 days” and marks the assumption. Without `--lang` (or an explicit translation request) the full translation is skipped — saving time and tokens; every other function runs. For a long book, the assistant maintains `progress-all.md`, saves intermediate results and resumes from the first unfinished stage. `/bookall` sends a task to the assistant, so the existing tools run sequentially under one command; individual commands still work on their own.
@@ -100,10 +101,12 @@ When an EPUB is attached to `/bookdeep` or another book command, the assistant f
 
 ```text
 book-studio/<slug>/
+  index.html     clickable overview (/bookall): six cards with SVG icons
+  index-preview.png / index.pdf  preview and PDF of the overview
   mindmap.html  comic.html  onepager.html
   flashcards.html + flashcards.csv
   weekplan.html quiz.html
-  …-preview.png / ….pdf for every HTML file
+  …-preview.png / ….pdf for every HTML material
   progress-all.md   checklist of /bookall stages
   full-report.md    final table of the whole pack
   source/          from /bookimport: metadata.json, toc.json, chapters/*.txt,

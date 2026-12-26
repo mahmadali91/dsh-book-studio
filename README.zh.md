@@ -1,4 +1,4 @@
-# 图书工坊 · Book Studio 3.3
+# 图书工坊 · Book Studio 3.3.1
 
 ![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 61 passed](https://img.shields.io/badge/tests-61%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
 
@@ -41,7 +41,7 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 
 | 命令 | 用途 | 结果 |
 |---|---|---|
-| `/bookall [书名或文件] [→ 目标和期限] [--lang en,zh]` | **一条命令完成全部：** EPUB 导入 → 深度分析 → 视觉材料 → 思维导图、漫画、一页计划、抽认卡、周计划、测验 → 校验与导出 → 报告；按 --lang 翻译 | book-studio/<slug>/full-report.md + progress-all.md + 全部材料 |
+| `/bookall [书名或文件] [→ 目标和期限] [--theme <id>] [--lang en,zh]` | **一条命令完成全部：** EPUB 导入 → 深度分析 → 视觉材料 → 思维导图、漫画、一页计划、抽认卡、周计划、测验 → 可点击总览 index.html → 校验与导出 → 报告；按主题设置和 --lang 翻译 | book-studio/<slug>/index.html + full-report.md + progress-all.md + 全部材料 |
 | `/mindmap [书名或文件]` | 思维导图：5–7 个分支，每个有解释、5–6 个论点和例子 | mindmap.html + PNG/PDF |
 | `/comic [书名或情节]` | 用 4–6 格漫画讲述一个关键故事，并分析手法 | comic.html + PNG/PDF |
 | `/onepager <书名> → <目标和期限>` | 一张 A4 纸上的 5–7 个行动步骤和例子 | onepager.html + PNG/PDF |
@@ -60,17 +60,18 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 
 1. 确定性 EPUB 导入（如果附加了 EPUB）；
 2. `/bookdeep`：analysis.md、含 Mermaid 的 map.md、notes/、reading-plan.md、visuals.md；
-3. `/mindmap`、`/comic`、`/onepager`、`/flashcards`、`/weekplan`、`/quiz` — 每个都校验并导出 PNG/PDF；
+3. `/mindmap`、`/comic`、`/onepager`、`/flashcards`、`/weekplan`、`/quiz` — 使用同一主题，每个都校验并导出 PNG/PDF；
 4. 分析关键公式、图表、表格和插图；
-5. `progress-all.md` 与最终 `full-report.md`（状态、文件、结论）；
-6. 按 `--lang` 的每种语言调用 `/booktranslate`（分章完整翻译）。
+5. 由 `templates/overview.html` 生成可点击总览 `index.html`：六张卡片带 SVG 图标，整张卡片都是链接，PDF/PNG/CSV 仍是独立链接；
+6. `progress-all.md` 与最终 `full-report.md`（状态、文件、结论）；
+7. 按 `--lang` 的每种语言调用 `/booktranslate`（分章完整翻译）。
 
 示例：
 
 ```text
 /bookall 书名
-/bookall book.epub --lang en,zh
-/bookall book.epub → 7 天内应用书中思想
+/bookall book.epub --theme children --lang en,zh
+/bookall book.epub --theme children → 7 天内应用书中思想
 ```
 
 未指定目标和期限时，默认采用“7 天内理解本书并应用主要思想”并在材料中明确标注。没有 `--lang`（或明确请求翻译）时，完整翻译不启动，以节省时间与 token；其余功能全部执行。长书会维护 `progress-all.md`，从第一个未完成的阶段继续。`/bookall` 是给助手的任务，会把现有工具依次执行；单独命令仍然可用。
@@ -100,10 +101,12 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 
 ```text
 book-studio/<slug>/
+  index.html     可点击总览（/bookall）：六张带 SVG 图标的卡片
+  index-preview.png / index.pdf  总览的预览和 PDF
   mindmap.html  comic.html  onepager.html
   flashcards.html + flashcards.csv
   weekplan.html quiz.html
-  …-preview.png / ….pdf（每个 HTML 的预览和 PDF）
+  …-preview.png / ….pdf（每个 HTML 材料的预览和 PDF）
   progress-all.md   /bookall 阶段清单
   full-report.md    /bookall 总报告
   source/          来自 /bookimport：metadata.json、toc.json、chapters/*.txt、

@@ -10,7 +10,7 @@ import {
 } from '../scripts/themes.mjs';
 import { KINDS, scaffoldBook } from '../scripts/scaffold.mjs';
 import { validateBookHtml, kindFromPath } from '../scripts/finalize.mjs';
-import { withStudioTools, withBookAllTools } from '../index.js';
+import { withStudioTools, withBookAllTools, COMMAND_SPECS, BOOKALL_SPEC } from '../index.js';
 import { buildMindmapPrompt, buildBookAllPrompt } from '../prompts.js';
 
 async function withTemp(fn) {
@@ -163,6 +163,9 @@ test('prompts route genre themes and overview cards through tools for every visu
     assert.match(prompt, /theme\.mjs/);
     assert.match(prompt, /data-theme/);
   }
+  for (const spec of COMMAND_SPECS) assert.ok(spec.input.hint.includes('--theme <id>'), spec.name + ' hint mentions theme');
+  assert.match(BOOKALL_SPEC.input.hint, /--theme <id>/);
+  assert.match(BOOKALL_SPEC.description, /index\.html/);
   const all = withBookAllTools(buildBookAllPrompt('научная книга', 1));
   assert.match(all, /Предварительная тема по запросу: science/);
   assert.match(all, /10\. Обзорная страница → index\.html/);
