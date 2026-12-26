@@ -214,3 +214,7 @@ node --test tests/*.test.mjs      # 53 теста
 ## Лицензия и авторские права
 
 Код Book Studio — MIT, см. [LICENSE](https://github.com/mahmadali91/dsh-book-studio/blob/main/LICENSE). Mermaid — MIT. Скриншоты и примеры — наши собственные сгенерированные материалы; исходные книги, сканы и чужие иллюстрации не распространяются. Подробнее — [Авторские права и лицензии](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/COPYRIGHTS.md).
+
+## Каталоги плагинов
+
+Проект разрешает [DSH Plugin](https://dsh-plugin.org/) включить этот репозиторий в каталог и показывать информацию о плагине на сайте: «本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。»

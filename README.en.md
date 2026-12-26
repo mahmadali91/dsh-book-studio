@@ -159,3 +159,7 @@ Files: index.js (commands), prompts.js (tasks), scripts/ (finalize, scaffold, de
 ## License and copyright
 
 Book Studio code is MIT (see LICENSE); Mermaid is MIT. Screenshots and examples are our own generated materials; no source books, scans or third-party illustrations are distributed. Details: [Copyright and licences](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/COPYRIGHTS.md).
+
+## Plugin directory permission
+
+The project authorizes [DSH Plugin](https://dsh-plugin.org/) to index this repository and display plugin information on that site. 本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。

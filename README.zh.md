@@ -159,3 +159,7 @@ node --test tests/*.test.mjs
 ## 许可与版权
 
 Book Studio 代码采用 MIT（见 LICENSE）；Mermaid 采用 MIT。截图和示例为自身生成的成果；不分发原书、扫描件或第三方插图。详情：[版权与许可](https://github.com/mahmadali91/dsh-book-studio/blob/main/docs/COPYRIGHTS.md)。
+
+## 收录声明
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
