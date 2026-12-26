@@ -2,7 +2,7 @@
 /**
  * book-studio scaffold: создать HTML-каркас из templates/<kind>.html.
  *
- *   node scripts/scaffold.mjs <mindmap|comic|onepager|flashcards|weekplan|quiz> <target.html>
+ *   node scripts/scaffold.mjs <mindmap|comic|onepager|flashcards|weekplan|quiz|overview> <target.html> [--theme <id>]
  *        [--title "Название книги"] [--author "Автор"] [--subtitle "..."] [--original "..."]
  *        [--goal "цель и срок"] [--kicker "..."] [--cards cards.json] [--force]
  */
@@ -10,17 +10,20 @@
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { dirname, resolve, basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applyTheme, normalizeTheme, THEME_IDS, DEFAULT_THEME } from './themes.mjs';
 
-export const KINDS = ['mindmap', 'comic', 'onepager', 'flashcards', 'weekplan', 'quiz'];
+export const KINDS = ['mindmap', 'comic', 'onepager', 'flashcards', 'weekplan', 'quiz', 'overview'];
 const TEMPLATES = fileURLToPath(new URL('../templates/', import.meta.url));
 
 function usage() {
   return [
     'book-studio scaffold — создать каркас HTML по готовому шаблону',
     '',
-    '  node scripts/scaffold.mjs <mindmap|comic|onepager|flashcards|weekplan|quiz> <файл.html> [опции]',
+    '  node scripts/scaffold.mjs <mindmap|comic|onepager|flashcards|weekplan|quiz|overview> <файл.html> [опции]',
     '',
     'Опции:',
+    '  --theme <id>       тема книги: editorial (по умолчанию), children, science, medical, fiction, business',
+    '                    (синонимы: kids, детская, научная, медицинская, художественная, деловая; auto = editorial)',
     '  --title "..."      название книги',
     '  --author "..."     автор',
     '  --subtitle "..."   подзаголовок / расшифровка',
@@ -30,6 +33,7 @@ function usage() {
     '  --cards file.json  для flashcards: массив [{ "q": "…", "a": "…", "src": "Глава 1" }]',
     '  --questions file.json для quiz: массив [{ "q": "…", "options": ["…"], "answer": 0, "explain": "…", "src": "Глава 1" }]',
     '  --quiz-title "..."    заголовок викторины',
+    '  --theme children      жанровая тема оформления (для overview — тоже)',
     '  --force            перезаписать существующий файл',
     '',
     'После заполнения каркаса запустите: node scripts/finalize.mjs <файл.html> --kind <вид>',
@@ -51,6 +55,8 @@ function parseArgs(argv) {
     else if (a === '--cards') out.opts.cards = argv[++i];
     else if (a === '--questions') out.opts.questions = argv[++i];
     else if (a === '--quiz-title') out.opts.quizTitle = argv[++i];
+    else if (a === '--theme') out.opts.theme = argv[++i];
+    else if (a.startsWith('--theme=')) out.opts.theme = a.slice(8);
     else if (a.startsWith('-')) throw new Error('Неизвестная опция: ' + a);
     else if (!out.kind) out.kind = a;
     else if (!out.target) out.target = a;
@@ -81,6 +87,9 @@ function defaultCards() {
 /** Создать каркас. Возвращает {file,csv?,kind,cards?}. */
 export async function scaffoldBook(kind, target, opts = {}) {
   if (!KINDS.includes(kind)) throw new Error('Неизвестный вид: ' + kind + '. Допустимо: ' + KINDS.join(', '));
+  const themeRaw = opts.theme === undefined || opts.theme === '' || String(opts.theme).toLowerCase() === 'auto' ? DEFAULT_THEME : opts.theme;
+  const themeId = normalizeTheme(themeRaw);
+  if (!themeId) throw new Error('Неизвестная тема: ' + opts.theme + '. Допустимо: ' + THEME_IDS.join(', ') + '.');
   const templatePath = join(TEMPLATES, kind + '.html');
   let html = await readFile(templatePath, 'utf8');
   const abs = resolve(process.cwd(), String(target));
@@ -156,10 +165,36 @@ export async function scaffoldBook(kind, target, opts = {}) {
     QUIZ_INTRO: 'Выберите ответ, проверьте себя и прочитайте объяснение со ссылкой на главу. В конце — результат и возможность пройти заново.',
     QUIZ_COUNT: String(quizCount),
   };
+  if (kind === 'overview') {
+    Object.assign(map, {
+      OVERVIEW_DESCRIPTION: 'Полный комплект материалов по книге «' + title + '»: глубокий разбор, карта идей, комикс, одностраничник, карточки, план на неделю и викторина.',
+      OVERVIEW_TOP_LEFT: 'Книжная мастерская · полный комплект',
+      OVERVIEW_TOP_RIGHT: author + ' · ' + title,
+      OVERVIEW_EYEBROW: '/bookall · весь цикл',
+      OVERVIEW_HERO_SUB: 'Полный комплект по книге: глубокий разбор для Obsidian, шесть интерактивных материалов, печатные версии и итоговый отчёт.',
+      OVERVIEW_HERO_META: '6 HTML-материалов · 6 PDF · 6 PNG-превью · 30+ карточек · 15+ вопросов · 10+ заметок',
+      OVERVIEW_ASSUMPTION: 'Учебная цель по умолчанию: понять книгу и применить её главные идеи за 7 дней.',
+      CARD_01_TITLE: 'Карта идей', CARD_01_DESC: 'Ключевые ветви книги, тезисы, примеры и практические шаги на одной странице.', CARD_01_METRIC: '6 ветвей · 30+ тезисов · PDF',
+      CARD_02_TITLE: 'История из книги', CARD_02_DESC: 'Яркий эпизод или идея книги в комиксе с разбором приёмов и выводом.', CARD_02_METRIC: '5 панелей · 1 история · PDF',
+      CARD_03_TITLE: 'Один лист — шаги к цели', CARD_03_DESC: 'Пошаговый план по книге: что делать, как именно и зачем.', CARD_03_METRIC: '6 шагов · примеры · PDF',
+      CARD_04_TITLE: 'Карточки для повторения', CARD_04_DESC: 'Вопросы и ответы с главами, листание, перемешивание и интервальное повторение.', CARD_04_METRIC: '30+ карточек · CSV · PDF',
+      CARD_05_TITLE: 'План на неделю', CARD_05_DESC: 'Семь дней действий с результатами, критерием успеха и запасным планом.', CARD_05_METRIC: '6 остановок · 7 дней · PDF',
+      CARD_06_TITLE: 'Викторина', CARD_06_DESC: 'Вопросы с вариантами, мгновенной проверкой, объяснением и итоговым счётом.', CARD_06_METRIC: '15+ вопросов · объяснения · PDF',
+      DEEP_LABEL: '07 · /bookdeep', DEEP_TITLE: 'Глубокий разбор и Obsidian',
+      DEEP_SUMMARY: 'Доказательный разбор книги, карта аргументов, заметки, план чтения и Mermaid-схема.',
+      OVERVIEW_NOTES: '      <li><a href="deep/notes/note-1.md">Заметка 1</a></li>\n      <li><a href="deep/notes/note-2.md">Заметка 2</a></li>\n      <li><a href="deep/notes/note-3.md">Заметка 3</a></li>',
+      OVERVIEW_CHECKS: '        <li><a href="progress-all.md">progress-all.md</a> — чекбоксы этапов и результаты.</li>\n        <li><a href="full-report.md">full-report.md</a> — статусы, выводы и ограничения.</li>',
+      OVERVIEW_LIMITS: '        <li>Перевод не запрашивался: --lang не указан.</li>\n        <li>Укажите здесь ограничения источника и проверки.</li>',
+      OVERVIEW_FOOTNOTE: 'Начните с глубокого разбора, затем откройте план на неделю и проверьте понимание в викторине.',
+      OVERVIEW_FOOTER_LEFT: 'Книжная мастерская · /bookall · полный комплект',
+      OVERVIEW_FOOTER_RIGHT: 'Стандарт подробности 2.2 · без API',
+    });
+  }
   html = html.replace(/\{\{([A-Z0-9_]+)\}\}/g, (m, key) => Object.prototype.hasOwnProperty.call(map, key) ? map[key] : m);
   const left = [...new Set((html.match(/\{\{[A-Z0-9_]+\}\}/g) || []))];
   if (left.length) throw new Error('В шаблоне остались незаполненные placeholder: ' + left.join(', '));
   html = html.replace(/<!-- ШАБЛОН book-studio[\s\S]*?-->\s*/g, '');
+  html = applyTheme(html, themeId, kind);
   await mkdir(dirname(abs), { recursive: true });
   await writeFile(abs, html, 'utf8');
   let csv = null;
@@ -167,7 +202,7 @@ export async function scaffoldBook(kind, target, opts = {}) {
     csv = join(dirname(abs), basename(abs, extname(abs)) + '.csv');
     await writeFile(csv, cardsToCsv(cards), 'utf8');
   }
-  return { file: abs, csv, kind, cards: cards ? cards.length : undefined };
+  return { file: abs, csv, kind, cards: cards ? cards.length : undefined, theme: themeId };
 }
 
 async function main() {

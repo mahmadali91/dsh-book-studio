@@ -4,7 +4,7 @@
  * и экспортирует его в PNG-превью и PDF через локальный Chrome.
  *
  * Использование:
- *   node scripts/finalize.mjs <файл.html> [--kind mindmap|comic|onepager|flashcards|weekplan|quiz]
+ *   node scripts/finalize.mjs <файл.html> [--kind mindmap|comic|onepager|flashcards|weekplan|quiz|overview]
  *                             [--width 1440] [--no-png] [--no-pdf] [--check] [--json]
  */
 
@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import net from 'node:net';
 
-export const KINDS = ['mindmap', 'comic', 'onepager', 'flashcards', 'weekplan', 'quiz'];
+export const KINDS = ['mindmap', 'comic', 'onepager', 'flashcards', 'weekplan', 'quiz', 'overview'];
 
 export const DEFAULT_WIDTHS = {
   mindmap: 1440,
@@ -26,6 +26,7 @@ export const DEFAULT_WIDTHS = {
   flashcards: 900,
   weekplan: 900,
   quiz: 900,
+  overview: 1280,
 };
 
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
@@ -33,6 +34,7 @@ const BALANCED_TAGS = ['div', 'section', 'article', 'ul', 'ol', 'li', 'h1', 'h2'
 
 export function kindFromPath(filePath) {
   const base = basename(String(filePath)).toLowerCase();
+  if (base === 'index.html' || base === 'overview.html') return 'overview';
   for (const kind of KINDS) {
     if (base.includes(kind) || (kind === 'flashcards' && base.includes('flashcard'))) return kind;
   }
@@ -254,6 +256,34 @@ export function validateBookHtml(html, opts = {}) {
     for (const id of ['quiz', 'questionText', 'options', 'checkBtn', 'nextBtn', 'feedback', 'result', 'progressFill']) {
       if (!new RegExp('id\\s*=\\s*["\']' + id + '["\']').test(html)) errors.push('Quiz: нет элемента #' + id + ' — проверьте интерактивную разметку.');
     }
+  } else if (kind === 'overview') {
+    const cardRe = /<article\b[^>]*class="[^"]*\bcard\b[^"]*"[^>]*>([\s\S]*?)<\/article>/gi;
+    const cards = [...html.matchAll(cardRe)];
+    stats.materials = cards.length;
+    if (cards.length !== 6) errors.push('Overview: нужна ровно 6 карточек материалов-статей (<article class="card">), найдено: ' + cards.length + '. Используйте templates/overview.html.');
+    let withLink = 0, withIcon = 0, withTitle = 0, clickableWhole = 0;
+    for (const m of cards) {
+      const blockHtml = m[1];
+      const open = blockHtml.match(/<a\b[^>]*class="[^"]*\bcard__open\b[^"]*"[^>]*href="([^"]+\.html)"[^>]*>([\s\S]*?)<\/a>/i);
+      if (open) {
+        withLink++;
+        const iconAt = open[2].search(/class="[^"]*\bcard__icon\b[^"]*"/i);
+        const titleAt = open[2].search(/class="[^"]*\bcard__title\b[^"]*"/i);
+        const hasSvg = /<span\b[^>]*class="[^"]*\bcard__icon\b[^"]*"[^>]*>\s*<svg\b/i.test(open[2]);
+        if (hasSvg && iconAt >= 0) withIcon++;
+        if (titleAt >= 0) withTitle++;
+        if (hasSvg && iconAt >= 0 && titleAt > iconAt) clickableWhole++;
+      }
+    }
+    stats.linkCards = withLink; stats.iconCards = withIcon; stats.iconBeforeTitle = clickableWhole;
+    if (withLink !== cards.length) errors.push('Overview: в каждой карточке нужна ссылка .card__open на HTML-материал (' + withLink + ' из ' + cards.length + ').');
+    if (withIcon !== cards.length) errors.push('Overview: перед заголовком каждой карточки нужна иконка .card__icon с inline SVG (' + withIcon + ' из ' + cards.length + ').');
+    if (withTitle !== cards.length) errors.push('Overview: в каждой карточке нужен заголовок .card__title.');
+    if (clickableWhole !== cards.length) errors.push('Overview: иконка .card__icon должна стоять перед .card__title внутри той же ссылки .card__open.');
+    const stretched = /\.card\s*\{[^}]*position\s*:\s*relative/s.test(html) && /\.card__open::after\s*\{[^}]*content\s*:[^}]*position\s*:\s*absolute[^}]*inset\s*:\s*0/s.test(html);
+    if (!stretched) errors.push('Overview: ссылка .card__open должна растягиваться на всю карточку (position: relative у .card и ::after с position:absolute; inset:0).');
+    if (!/\.card__links\s*\{[^}]*z-index\s*:\s*[2-9]/s.test(html)) errors.push('Overview: .card__links должны иметь z-index выше растянутой ссылки, чтобы PDF/PNG/CSV оставались кликабельными.');
+    if (withLink >= 1 && clickableWhole === withLink && stretched) stats.clickableCards = clickableWhole;
   }
   return { ok: errors.length === 0, errors, warnings, stats };
 }

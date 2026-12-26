@@ -1,10 +1,16 @@
-# Book Studio · dsh-book-studio 3.2
+# Book Studio · dsh-book-studio 3.3
 
-![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 53 passed](https://img.shields.io/badge/tests-52%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
+![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 61 passed](https://img.shields.io/badge/tests-61%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
 
 [Русский](README.md) · **English** · [中文](README.zh.md)
 
 A universal DeepSeek Harness plugin for working with a book: an idea map, comic, one-page plan, flashcards, weekly plan, quiz, evidence-based Obsidian notes, book translation, EPUB parsing with formulas/diagrams/images, local export without external API keys — and one /bookall command that runs the whole cycle.
+
+## Genre themes and clickable overview
+
+Book Studio 3.3 adapts the design to the book. **children** is bright and playful, with a colourful SVG banner, illustrations and a tap response. **science** uses a strict grid, cold blue, diagrams and precise wording. **medical** uses a calm clinical palette, clear warnings and limits. **fiction** brings cream paper, burgundy, bronze and a literary serif. **business** uses graphite, white and strong blue. **editorial** is the universal default. A theme changes not only colour, but also tone, typography, illustration, density and interaction.
+
+Say “children’s book” or add `--theme children` to a command (also `science`, `medical`, `fiction`, `business`). If no theme is given, `/bookall` chooses one from the book’s content. `/bookall` now builds `index.html`: every card has an SVG icon before its title, the whole card is clickable, and the PDF/PNG/CSV links remain separate. To restyle existing HTML from the plugin directory: `node scripts/theme.mjs apply children book-studio/<slug>/mindmap.html`.
 
 ## Screenshot
 

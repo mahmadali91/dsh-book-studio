@@ -1,10 +1,16 @@
-# 图书工坊 · Book Studio 3.2
+# 图书工坊 · Book Studio 3.3
 
-![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 53 passed](https://img.shields.io/badge/tests-52%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
+![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 61 passed](https://img.shields.io/badge/tests-61%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
 
 [Русский](README.md) · [English](README.en.md) · **中文**
 
 面向 DeepSeek Harness 的通用书籍工具包：思维导图、漫画、一页计划、抽认卡、周计划、测验、可用于 Obsidian 的证据型深度笔记、书籍翻译、带公式/图表/图片的 EPUB 解析和本地导出。无需外部 API 密钥，并可用一条 /bookall 命令启动完整流程。
+
+## 题材主题与可点击总览
+
+Book Studio 3.3 会按图书题材调整设计。**children** 面向童书：明快、好玩，带彩色 SVG 横幅、插画和点击反馈；**science** 面向科学：严谨网格、冷蓝配色、图表与精确措辞；**medical** 面向医学：平静的临床配色、清晰警示与证据边界；**fiction** 面向文学：米色纸张、酒红、古铜与衬线体；**business** 面向商业：石墨、白色与高饱和蓝；**editorial** 为通用默认。主题不仅改变颜色，也改变语气、字体、插画、信息密度与交互。
+
+可以说“童书”，或在命令后加 `--theme children`（也支持 `science`、`medical`、`fiction`、`business`）。未指定时，`/bookall` 会按内容选择主题。`/bookall` 现在还会生成 `index.html`：每张卡片标题前都有 SVG 图标，整张卡片可点击，同时 PDF/PNG/CSV 链接仍可单独点击。已有 HTML 可在插件目录重设主题：`node scripts/theme.mjs apply children book-studio/<slug>/mindmap.html`。
 
 ## 截图
 

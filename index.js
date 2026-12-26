@@ -41,6 +41,9 @@ const RENDER_MERMAID_SCRIPT = join(PLUGIN_DIR, 'scripts', 'render-mermaid.mjs');
 const TRANSLATE_SCRIPT = join(PLUGIN_DIR, 'scripts', 'translate.mjs');
 const TRANSLATE_TEMPLATES_DIR = join(TEMPLATES_DIR, 'translation');
 const EPUB_IMPORT_SCRIPT = join(PLUGIN_DIR, 'scripts', 'epub-import.mjs');
+const SCAFFOLD_SCRIPT = join(PLUGIN_DIR, 'scripts', 'scaffold.mjs');
+const THEME_SCRIPT = join(PLUGIN_DIR, 'scripts', 'theme.mjs');
+const OVERVIEW_TEMPLATE = join(TEMPLATES_DIR, 'overview.html');
 
 export const STUDIO_FILES = {
   mindmap: 'mindmap.html',
@@ -149,8 +152,12 @@ export function withStudioTools(prompt, kind) {
   const template = join(TEMPLATES_DIR, kind + '.html');
   return prompt + [
     '',
-    '## Шаблон, проверка и экспорт (инструменты «Книжной мастерской»)',
-    '- Готовый каркас: ' + template + ' — скопируй его в рабочую папку и заполни своим содержанием, сохранив разметку и классы.',
+    '## Тема, каркас, проверка и экспорт (инструменты «Книжной мастерской»)',
+    '- Сначала выбери ОДНУ тему из раздела «Тематическое оформление» и запомни её id: editorial, children, science, medical, fiction, business.',
+    '- Создай основу в выбранной теме командой (не копируй сырой шаблон вручную):',
+    '  node "' + SCAFFOLD_SCRIPT + '" ' + kind + ' "book-studio/<slug>/' + file + '" --title "<название>" --author "<автор>" --theme <id>',
+    '- Готовый шаблон: ' + template + ' — его использует scaffold; заполни содержанием книги и сохрани разметку, классы, data-theme и <style id="bs-theme">.',
+    '- Если файл уже готов без темы: node "' + THEME_SCRIPT + '" apply <id> "book-studio/<slug>/' + file + '" --kind ' + kind + ' — тема добавится без изменения текста; детская тема добавляет цветной SVG-баннер и игровой отклик.',
     '- После сохранения HTML обязательно запусти в рабочей папке:',
     '  node "' + FINALIZE_SCRIPT + '" "book-studio/<slug>/' + file + '" --kind ' + kind,
     '- Скрипт проверит структуру и самодостаточность HTML и создаст рядом <имя>-preview.png и <имя>.pdf. Если он нашёл ошибки — исправь файл и повтори.',
@@ -165,6 +172,8 @@ export function withBookAllTools(prompt) {
     '',
     '## Инструменты полного цикла (book-studio)',
     '- HTML-шаблоны: ' + Object.values(STUDIO_FILES).map(f => join(TEMPLATES_DIR, f)).join(' | ') + '. Проверка и экспорт: node "' + FINALIZE_SCRIPT + '" "book-studio/<slug>/<файл>" --kind <kind>, где kind: mindmap → mindmap.html, comic → comic.html, onepager → onepager.html, flashcards → flashcards.html, weekplan → weekplan.html, quiz → quiz.html. Скрипт создаст PNG/PDF; при ошибке исправь и повтори.',
+    '- Тема едина для всех материалов: сначала выбери id темы (см. «Тематическое оформление»), затем создавай каждый каркас командой node "' + SCAFFOLD_SCRIPT + '" <kind> "book-studio/<slug>/<файл>" --title "<название>" --author "<автор>" --theme <id>. Готовый HTML можно перекрасить командой node "' + THEME_SCRIPT + '" apply <id> "<файл>" --kind <kind> — текст не изменится, а детская тема добавит цветной SVG-баннер и игровой отклик.',
+    '- Обзорная страница: шаблон ' + OVERVIEW_TEMPLATE + ' → book-studio/<slug>/index.html. Создай: node "' + SCAFFOLD_SCRIPT + '" overview "book-studio/<slug>/index.html" --title "<название>" --author "<автор>" --theme <id>. Заполни шесть карточек реальными названиями, описаниями и метриками. У каждой карточки должны остаться: .card__icon с inline SVG перед .card__title, .card__open с href на HTML-материал, CSS .card__open::after (вся карточка кликабельна), .card__links с z-index выше неё (PDF/PNG/CSV кликабельны отдельно). Проверь и экспортируй index.html.',
     '- Глубокий разбор: node "' + DEEP_SCRIPT + '" new "book-studio/<slug>/deep" --title "<название>" --author "<автор>" --genre nonfiction|fiction; заполни analysis.md, map.md, reading-plan.md, notes/*.md и visuals.md (шаблон ' + join(DEEP_TEMPLATES_DIR, 'visuals.md') + '); затем node "' + DEEP_SCRIPT + '" check "book-studio/<slug>/deep" и node "' + RENDER_MERMAID_SCRIPT + '" "book-studio/<slug>/deep/map.md".',
     '- Перевод (только если указан --lang или пользователь просит язык): для каждого кода node "' + TRANSLATE_SCRIPT + '" new "book-studio/<slug>/translations/<код>" --target <код> --source auto --title "<название>" --author "<автор>"; заполни translation.md, glossary.md, progress.md по шаблонам ' + TRANSLATE_TEMPLATES_DIR + '; затем node "' + TRANSLATE_SCRIPT + '" check "book-studio/<slug>/translations/<код>".',
     '- EPUB-источник: см. раздел «Инструменты EPUB (epub2)». Повторный импорт без --force в непустую папку запрещён.',
@@ -320,7 +329,7 @@ export function handleSpec(spec, invocation) {
   return { kind: 'success', text: spec.accepted };
 }
 
-const BOOKEXPORT_USAGE = 'Проверка и экспорт: /bookexport <файл.html | map.md> [--check] [--no-pdf] [--no-png] [--kind mindmap|comic|onepager|flashcards|weekplan] [--width 1440].\nДля map.md или .mmd — локальный рендер Mermaid в map.svg и map.png.\nНапример: /bookexport book-studio/vystupat-legko/deep/map.md';
+const BOOKEXPORT_USAGE = 'Проверка и экспорт: /bookexport <файл.html | map.md> [--check] [--no-pdf] [--no-png] [--kind mindmap|comic|onepager|flashcards|weekplan|quiz|overview] [--width 1440].\nДля map.md или .mmd — локальный рендер Mermaid в map.svg и map.png.\nНапример: /bookexport book-studio/vystupat-legko/deep/map.md';
 
 export function splitBookExportArgs(rawInput) {
   const tokens = [];
@@ -343,6 +352,7 @@ function describeExportResult(res, checkOnly) {
   if (st.steps !== undefined) bits.push('шагов: ' + st.steps);
   if (st.stops !== undefined) bits.push('остановок: ' + st.stops);
   if (st.cards !== undefined) bits.push('карточек: ' + st.cards, 'CSV-строк: ' + st.csvRows, 'слов в карточках: ' + st.cardWords);
+  if (res.kind === 'overview') bits.push('карточек материалов: ' + st.materials, 'иконок: ' + st.iconCards, 'кликабельных областей: ' + st.linkCards);
   if (st.questions !== undefined) bits.push('вопросов: ' + st.questions, 'вариантов: ' + st.options, 'слов: ' + st.quizWords);
   if (st.words !== undefined && res.kind !== 'flashcards' && res.kind !== 'quiz') bits.push('слов: ' + st.words);
   const lines = [head];

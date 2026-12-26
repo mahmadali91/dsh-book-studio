@@ -25,7 +25,7 @@ const TEMPLATE_OPTS = {
   force: true,
 };
 
-test('scaffold creates all six templates and each passes validateBookHtml', async () => {
+test('scaffold creates every template kind (six materials and overview) and each passes validateBookHtml', async () => {
   await withTemp(async (dir) => {
     for (const kind of KINDS) {
       const r = await scaffoldBook(kind, join(dir, kind + '.html'), TEMPLATE_OPTS);
