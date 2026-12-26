@@ -1,6 +1,6 @@
-# Book Studio · dsh-book-studio 3.3.1
+# Book Studio · dsh-book-studio 3.4.0
 
-![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 61 passed](https://img.shields.io/badge/tests-61%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
+![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 62 passed](https://img.shields.io/badge/tests-62%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
 
 [Русский](README.md) · **English** · [中文](README.zh.md)
 
@@ -8,9 +8,13 @@ A universal DeepSeek Harness plugin for working with a book: an idea map, comic,
 
 ## Genre themes and clickable overview
 
-Book Studio 3.3 adapts the design to the book. **children** is bright and playful, with a colourful SVG banner, illustrations and a tap response. **science** uses a strict grid, cold blue, diagrams and precise wording. **medical** uses a calm clinical palette, clear warnings and limits. **fiction** brings cream paper, burgundy, bronze and a literary serif. **business** uses graphite, white and strong blue. **editorial** is the universal default. A theme changes not only colour, but also tone, typography, illustration, density and interaction.
+Book Studio 3.4 adapts the design to the book. **children** is bright and playful, with a colourful SVG banner, illustrations and a tap response. **science** uses a strict grid, cold blue, diagrams and precise wording. **medical** uses a calm clinical palette, clear warnings and limits. **fiction** brings cream paper, burgundy, bronze and a literary serif. **business** uses graphite, white and strong blue. **editorial** is the universal default. A theme changes not only colour, but also tone, typography, illustration, density and interaction.
 
 Say “children’s book” or add `--theme children` to a command (also `science`, `medical`, `fiction`, `business`). If no theme is given, `/bookall` chooses one from the book’s content. `/bookall` now builds `index.html`: every card has an SVG icon before its title, the whole card is clickable, and the PDF/PNG/CSV links remain separate. To restyle existing HTML from the plugin directory: `node scripts/theme.mjs apply children book-studio/<slug>/mindmap.html`.
+
+## Kit navigation
+
+Every material page (`mindmap.html`, `comic.html`, `onepager.html`, `flashcards.html`, `weekplan.html`, `quiz.html`) has a sticky **← Back to overview** button at the top pointing to `index.html`. It stays visible while scrolling and is hidden in print/PDF. The button is inserted automatically by scaffold and `theme.mjs`, including when a theme is reapplied to existing HTML.
 
 ## Screenshot
 

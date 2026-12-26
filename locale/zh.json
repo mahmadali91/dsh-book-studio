@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "图书工坊",
-    "description": "Book Studio 3.3.1 — 通用图书分析工具包：/bookall（完整流程）、/mindmap、/comic、/onepager、/flashcards、/weekplan、/quiz、/bookdeep、/booktranslate、/bookimport、/bookexport 和 /bookhelp。提供 HTML 模板、自动校验、PNG/PDF 导出、适合 Obsidian 的带 Mermaid 的深度证据笔记、俄语/英语/中文/阿拉伯语/波斯语翻译、30–36 张带间隔复习的卡片和互动测验。/bookimport 通过 epub2 提取元数据、目录、章节、MathML 公式、内嵌 SVG 图、图片和图注，并生成 visuals.html 画廊；/bookdeep 在 deep/visuals.md 中解释关键视觉材料。children（童书）、science、medical、fiction、business 和 editorial 六种主题会调整配色、字体、插画与语气；/bookall 总览卡片整张可点击，标题前有 SVG 图标。界面和文档支持俄语、英语和中文。需要 Node.js 22+，导出需要 Chrome。",
+    "description": "Book Studio 3.4.0 — 通用图书分析工具包：/bookall（完整流程）、/mindmap、/comic、/onepager、/flashcards、/weekplan、/quiz、/bookdeep、/booktranslate、/bookimport、/bookexport 和 /bookhelp。提供 HTML 模板、自动校验、PNG/PDF 导出、适合 Obsidian 的带 Mermaid 的深度证据笔记、俄语/英语/中文/阿拉伯语/波斯语翻译、30–36 张带间隔复习的卡片和互动测验。/bookimport 通过 epub2 提取元数据、目录、章节、MathML 公式、内嵌 SVG 图、图片和图注，并生成 visuals.html 画廊；/bookdeep 在 deep/visuals.md 中解释关键视觉材料。children（童书）、science、medical、fiction、business 和 editorial 六种主题会调整配色、字体、插画与语气；/bookall 总览卡片整张可点击，标题前有 SVG 图标，每个材料页面上都有固定的“← 返回总览”按钮。界面和文档支持俄语、英语和中文。需要 Node.js 22+，导出需要 Chrome。",
     "detail": "docs/DETAIL.zh.md"
   }
 }

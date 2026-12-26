@@ -1,6 +1,6 @@
-# 图书工坊 · Book Studio 3.3.1
+# 图书工坊 · Book Studio 3.4.0
 
-![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 61 passed](https://img.shields.io/badge/tests-61%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
+![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 62 passed](https://img.shields.io/badge/tests-62%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
 
 [Русский](README.md) · [English](README.en.md) · **中文**
 
@@ -8,9 +8,13 @@
 
 ## 题材主题与可点击总览
 
-Book Studio 3.3 会按图书题材调整设计。**children** 面向童书：明快、好玩，带彩色 SVG 横幅、插画和点击反馈；**science** 面向科学：严谨网格、冷蓝配色、图表与精确措辞；**medical** 面向医学：平静的临床配色、清晰警示与证据边界；**fiction** 面向文学：米色纸张、酒红、古铜与衬线体；**business** 面向商业：石墨、白色与高饱和蓝；**editorial** 为通用默认。主题不仅改变颜色，也改变语气、字体、插画、信息密度与交互。
+Book Studio 3.4 会按图书题材调整设计。**children** 面向童书：明快、好玩，带彩色 SVG 横幅、插画和点击反馈；**science** 面向科学：严谨网格、冷蓝配色、图表与精确措辞；**medical** 面向医学：平静的临床配色、清晰警示与证据边界；**fiction** 面向文学：米色纸张、酒红、古铜与衬线体；**business** 面向商业：石墨、白色与高饱和蓝；**editorial** 为通用默认。主题不仅改变颜色，也改变语气、字体、插画、信息密度与交互。
 
 可以说“童书”，或在命令后加 `--theme children`（也支持 `science`、`medical`、`fiction`、`business`）。未指定时，`/bookall` 会按内容选择主题。`/bookall` 现在还会生成 `index.html`：每张卡片标题前都有 SVG 图标，整张卡片可点击，同时 PDF/PNG/CSV 链接仍可单独点击。已有 HTML 可在插件目录重设主题：`node scripts/theme.mjs apply children book-studio/<slug>/mindmap.html`。
+
+## 整套资料导航
+
+每个材料页面（`mindmap.html`、`comic.html`、`onepager.html`、`flashcards.html`、`weekplan.html`、`quiz.html`）顶部都有固定的 **← 返回总览** 按钮，指向 `index.html`。滚动页面时它始终可见，在打印和 PDF 中自动隐藏。使用 scaffold 或 `theme.mjs` 时会自动插入该按钮，对已有 HTML 重新应用主题时也会补上。
 
 ## 截图
 

@@ -174,3 +174,29 @@ test('prompts route genre themes and overview cards through tools for every visu
   assert.match(all, /index\.html/);
   assert.ok(KINDS.includes('overview'));
 });
+
+test('every material page has a sticky Back-to-overview link; overview does not; it survives theme reapply and stays out of print', async () => {
+  await withTemp(async (dir) => {
+    for (const kind of ['mindmap', 'comic', 'onepager', 'flashcards', 'weekplan', 'quiz']) {
+      const r = await scaffoldBook(kind, join(dir, kind + '.html'), { title: 'Книга', author: 'Автор', force: true, theme: 'children' });
+      const html = await readFile(r.file, 'utf8');
+      assert.match(html, /<nav class="bs-homebar"/, kind);
+      assert.match(html, /<a class="bs-home" href="index\.html"/, kind);
+      assert.match(html, /id="bs-home-style"/, kind);
+      assert.match(html, /@media print \{ \.bs-homebar/, kind);
+      assert.match(html, /\.bs-homebar \{ position: sticky/, kind);
+      const again = applyTheme(html, 'children', kind);
+      assert.equal((again.match(/<nav class="bs-homebar"/g) || []).length, 1, kind + ': one home bar');
+      assert.equal((again.match(/<style id="bs-home-style">/g) || []).length, 1, kind + ': one navigation style');
+      const v = validateBookHtml(again, { kind, csvText: kind === 'flashcards' ? await readFile(r.csv, 'utf8') : undefined });
+      assert.ok(!v.warnings.some(w => w.includes('Навигация')), kind + ': navigation warning expected none');
+      const old = again.replace(/<nav class="bs-homebar"[\s\S]*?<\/nav>/, '').replace(/<style id="bs-home-style">[\s\S]*?<\/style>/, '');
+      const legacy = validateBookHtml(old, { kind, csvText: kind === 'flashcards' ? await readFile(r.csv, 'utf8') : undefined });
+      assert.ok(legacy.warnings.some(w => w.includes('Навигация')), kind + ': old page gets a navigation warning');
+    }
+    const ov = await scaffoldBook('overview', join(dir, 'index.html'), { title: 'Книга', author: 'Автор', force: true, theme: 'children' });
+    const overviewHtml = await readFile(ov.file, 'utf8');
+    assert.ok(!overviewHtml.includes('class="bs-homebar"'));
+    assert.ok(!overviewHtml.includes('id="bs-home-style"'));
+  });
+});

@@ -1,8 +1,8 @@
-# Книжная мастерская · Book Studio 3.3.1
+# Книжная мастерская · Book Studio 3.4.0
 
 [![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e)](https://www.npmjs.com/package/dsh-book-studio)
 [![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square)](https://github.com/mahmadali91/dsh-book-studio/blob/main/LICENSE)
-[![tests: 61 passed](https://img.shields.io/badge/tests-61%20passed-0f766e?style=flat-square)](#разработка-и-тесты)
+[![tests: 62 passed](https://img.shields.io/badge/tests-62%20passed-0f766e?style=flat-square)](#разработка-и-тесты)
 [![DeepSeek Harness](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)](https://www.npmjs.com/package/dsh-book-studio)
 
 **Русский** · [English](README.en.md) · [中文](README.zh.md)
@@ -12,9 +12,13 @@
 
 ## Жанровые темы и кликабельный обзор
 
-Book Studio 3.3 подбирает оформление под книгу. **children** — детская: яркая, игровая, с цветным SVG-баннером, картинками и откликом на нажатие. **science** — научная: строгая сетка, холодный синий, схемы и точные формулировки. **medical** — медицинская: спокойная клиническая палитра, чёткие предупреждения и границы. **fiction** — художественная: кремовая бумага, бордо, бронза и антиква. **business** — деловая: графит, белый и насыщенный синий. **editorial** — универсальная. Тема меняет не только цвет, но и тон, шрифты, иллюстрации, плотность и интерактив.
+Book Studio 3.4 подбирает оформление под книгу. **children** — детская: яркая, игровая, с цветным SVG-баннером, картинками и откликом на нажатие. **science** — научная: строгая сетка, холодный синий, схемы и точные формулировки. **medical** — медицинская: спокойная клиническая палитра, чёткие предупреждения и границы. **fiction** — художественная: кремовая бумага, бордо, бронза и антиква. **business** — деловая: графит, белый и насыщенный синий. **editorial** — универсальная. Тема меняет не только цвет, но и тон, шрифты, иллюстрации, плотность и интерактив.
 
 Скажите «детская книга» или добавьте к команде `--theme children` (также `science`, `medical`, `fiction`, `business`). Если тема не указана, `/bookall` выберет её по содержанию книги. `/bookall` теперь собирает `index.html`: перед заголовком каждой карточки стоит SVG-иконка, а кликабельна вся площадь карточки; ссылки PDF/PNG/CSV остаются отдельными. Уже готовый HTML можно перекрасить: `node scripts/theme.mjs apply children book-studio/<slug>/mindmap.html` из папки плагина.
+
+## Навигация по комплекту
+
+На каждой странице материала (`mindmap.html`, `comic.html`, `onepager.html`, `flashcards.html`, `weekplan.html`, `quiz.html`) сверху закреплена кнопка **← К обзору** → `index.html`. Она остаётся на экране при прокрутке, а на печати и в PDF скрыта. Кнопка добавляется автоматически через scaffold и `theme.mjs`, в том числе при повторном применении темы к готовому HTML.
 
 ## Галерея
 
@@ -216,7 +220,7 @@ node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
 
 ```bash
 cd plugins/dsh-book-studio
-node --test tests/*.test.mjs      # 61 тест
+node --test tests/*.test.mjs      # 62 теста
 ```
 
 Структура пакета: index.js (команды и обработчики), prompts.js (задания), scripts/ (finalize, scaffold, deep, translate, epub-import, render-mermaid, languages), templates/ (HTML и Markdown), vendor/mermaid/ (mermaid.min.js 13.0.0, MIT), tests/.

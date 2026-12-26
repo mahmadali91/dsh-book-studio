@@ -285,6 +285,11 @@ export function validateBookHtml(html, opts = {}) {
     if (!/\.card__links\s*\{[^}]*z-index\s*:\s*[2-9]/s.test(html)) errors.push('Overview: .card__links должны иметь z-index выше растянутой ссылки, чтобы PDF/PNG/CSV оставались кликабельными.');
     if (withLink >= 1 && clickableWhole === withLink && stretched) stats.clickableCards = clickableWhole;
   }
+  if (kind !== 'overview' && KINDS.includes(kind)) {
+    const hasHomeLink = /<a\b[^>]*class="[^"]*\bbs-home\b[^"]*"[^>]*href="index\.html"/i.test(html);
+    const hasHomeStyle = html.includes('id="bs-home-style"');
+    if (!hasHomeLink || !hasHomeStyle) warnings.push('Навигация: добавьте закреплённую кнопку «← К обзору» на index.html (scaffold/theme.mjs вставляют её автоматически: .bs-homebar + стиль #bs-home-style).');
+  }
   return { ok: errors.length === 0, errors, warnings, stats };
 }
 

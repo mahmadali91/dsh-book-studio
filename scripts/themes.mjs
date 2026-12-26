@@ -661,7 +661,7 @@ export function themeArt(value) {
  * заменяет ранее вставленные style/meta/art/script, а не дублирует их.
  * kind: mindmap|comic|onepager|flashcards|weekplan|quiz|overview.
  */
-export function applyTheme(html, value = DEFAULT_THEME, kind = "") {
+function applyThemeCore(html, value = DEFAULT_THEME, kind = "") {
   const id = resolveTheme(value);
   let out = String(html);
   out = out.replace(/\n?<meta name="book-studio-theme"[^>]*>/gi, "");
@@ -682,4 +682,24 @@ export function applyTheme(html, value = DEFAULT_THEME, kind = "") {
     out = out.replace("</body>", `<script id="bs-theme-js">${CHILDREN_JS}</script>\n</body>`);
   }
   return out;
+}
+
+const HOME_STYLE = "/* Book Studio 3.4: заметная кнопка возврата к обзорной странице комплекта. */\nhtml { scroll-padding-top: 72px; }\n.bs-homebar { position: sticky; top: 12px; z-index: 10000; display: flex; justify-content: flex-start; width: 100%; max-width: 1460px; margin: 0 auto 12px; padding: 0; pointer-events: none; }\n.bs-home { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; padding: 10px 15px 10px 13px; border: 1.5px solid var(--ink, #172a33); border-radius: 999px; background: var(--paper-bright, #fffdf7); color: var(--ink, #172a33); font: 700 13px/1 var(--sans, \"Helvetica Neue\", Arial, sans-serif); letter-spacing: .02em; text-decoration: none; box-shadow: 0 8px 20px -12px rgba(15,35,45,.55), 0 2px 0 rgba(15,35,45,.12); transition: transform .15s ease, box-shadow .15s ease; }\n.bs-home:hover { transform: translateX(-2px); box-shadow: 0 11px 22px -12px rgba(15,35,45,.6); }\n.bs-home:focus-visible { outline: 3px solid var(--teal, #0f766e); outline-offset: 3px; }\n.bs-home__arrow { font-size: 17px; line-height: 1; }\nhtml[data-theme=\"children\"] .bs-home { background: #fff1b8; border-color: #233153; box-shadow: 3px 3px 0 #233153; }\n@media (prefers-reduced-motion: reduce) { .bs-home { transition: none; } }\n@media print { .bs-homebar { display: none !important; } }";
+const HOME_BAR = "<nav class=\"bs-homebar\" aria-label=\"Навигация по комплекту\"><a class=\"bs-home\" href=\"index.html\" title=\"Вернуться к обзору комплекта\"><span class=\"bs-home__arrow\" aria-hidden=\"true\">←</span> К обзору</a></nav>";
+const MATERIAL_KINDS = new Set(["mindmap", "comic", "onepager", "flashcards", "weekplan", "quiz"]);
+
+/** Вставить/обновить липкую кнопку «← К обзору» на странице материала. */
+export function applyHomeNavigation(html, kind = "") {
+  let out = String(html);
+  out = out.replace(/\n?<style id="bs-home-style">[\s\S]*?<\/style>/gi, "");
+  out = out.replace(/\n?<nav class="bs-homebar"[\s\S]*?<\/nav>/gi, "");
+  if (!MATERIAL_KINDS.has(kind)) return out;
+  out = out.replace("</head>", `<style id="bs-home-style">\n${HOME_STYLE}\n</style>\n</head>`);
+  out = out.replace(/<body([^>]*)>/i, `<body$1>\n${HOME_BAR}`);
+  return out;
+}
+
+/** Тема + кнопка возврата к overview; для overview кнопка не добавляется. */
+export function applyTheme(html, value = DEFAULT_THEME, kind = "") {
+  return applyHomeNavigation(applyThemeCore(html, value, kind), kind);
 }
