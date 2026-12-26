@@ -106,6 +106,7 @@ const exporter = initExport({
   openSheet: (...a) => openSheet(...a),
   closeSheet: () => closeSheet(),
   currentVoice: () => currentVoice(),
+  bookLang: () => bookLang(),
   playerSeg: () => player.seg,
 })
 
@@ -275,7 +276,7 @@ async function runSearch(q) {
     .then((w) => { if (S.lastQuery === q) { S.lastWeb = { ...w, query: q }; renderWeb(S.lastWeb) } })
     .catch((e) => { if (S.lastQuery === q) { S.lastWeb = { available: false, results: [], error: e.message, query: q }; renderWeb(S.lastWeb) } })
   try {
-    const f = await api(`search?q=${encodeURIComponent(q)}`)
+    const f = await api(`search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(window.__AUDIOBOOK_LANG__ || '')}`)
     if (S.lastQuery !== q) return
     S.lastFound = f
     renderFound(f)
@@ -417,7 +418,7 @@ function renderFound(f) {
         <div class="meta">${esc(r.author || '')}${r.snippet ? `${r.author ? ' · ' : ''}${esc(r.snippet)}` : ''}</div>
       </div>
       <a class="link" href="${esc(r.link)}" target="_blank" rel="noopener">看看</a>
-      <button class="btn" data-hit="${k}">加入书架</button>
+      ${r.catalogOnly ? '<span class="badge">馆藏目录</span>' : `<button class="btn" data-hit="${k}">加入书架</button>`}
     </div>`).join('') : f.guesses.length
     ? `<div class="note">合规书源里没有${f.guesses.map(g => `《${esc(g.title || g.original)}》`).join('、')}。这里只有公版书和授权免费的书，这几本多半还在版权期内：可以买正版电子书，再用下面的「导入」读给你听。</div>`
     : `<div class="note">没搜到「${esc(f.query)}」。换个说法试试：书名、作者，或者书里的角色名、情节；外国书可以用原文书名。</div>`
@@ -476,14 +477,46 @@ function openBookMenu(b) {
 
 // ———————————————————— 朗读页 ————————————————————
 
-/** 书主要是中文还是英文（选默认声音用） */
+/** Default Edge voice for a booking language; unknown languages use a multilingual voice. */
+const EDGE_DEFAULT_BY_LANG = { zh: 'zh-CN-YunxiNeural', en: 'en-US-AndrewNeural', ru: 'ru-RU-DmitryNeural', uk: 'uk-UA-OstapNeural', de: 'de-DE-ChristophNeural', fr: 'fr-FR-YvesNeural', es: 'es-ES-AlvaroNeural', it: 'it-IT-DiegoNeural', pt: 'pt-BR-AntonioNeural', pl: 'pl-PL-MarekNeural', ja: 'ja-JP-KeitaNeural', ko: 'ko-KR-InJoonNeural', nl: 'nl-NL-MaartenNeural', sv: 'sv-SE-MattiasNeural' }
+const UI_LANG = () => String(window.__AUDIOBOOK_LANG__ || 'en').toLowerCase().split(/[-_]/)[0]
+const STOP_WORDS = {
+  en: 'the and of to in that with was for not you is are but this from have had they be as at on by an or it his her their we were which'.split(' '),
+  de: 'der die das und ist nicht mit sich den dem ein eine zu von auf war aus als auch es er sie wir werden wurde durch bei nach wie'.split(' '),
+  fr: 'le la les des et est une un dans que pas pour avec plus sur ne se du au aux ce cette ces sont était par qui'.split(' '),
+  es: 'el la los las de que y en un una por con para no es del se al lo como más pero sus le fue son está'.split(' '),
+  it: 'il lo la gli le di che e un una per con non è del della sono al nel alla come più anche questo si'.split(' '),
+  pt: 'o a os as de que e um uma para com não em por do da é se ao mais como mas foi seu sua são'.split(' '),
+  pl: 'i w na nie się jest z do że to od dla jak po przez co oraz ale są był była jego jej ten ta te za pod'.split(' '),
+  nl: 'de het een en van is niet op te dat met voor zijn er maar die als dan ook aan om bij uit door zo'.split(' '),
+  sv: 'och att det som en på är av för med den till inte om ett han hon de vi då var ska kan från och har'.split(' '),
+}
+/** Guess the main language of the loaded book from script and common words. */
 function bookLang() {
-  const sample = S.segs.slice(0, 30).join('')
-  const cjk = (sample.match(/[㐀-鿿]/g) || []).length
-  return cjk > sample.length * 0.2 ? 'zh' : 'en'
+  const sample = S.segs.slice(0, 30).join('').slice(0, 50000)
+  if (!sample.trim()) return UI_LANG() || 'en'
+  const count = re => (sample.match(re) || []).length
+  if (/[\u0400-\u04ff]/.test(sample)) return /[іїєґ]/i.test(sample) ? 'uk' : 'ru'
+  if (/[\u3040-\u30ff]/.test(sample)) return 'ja'
+  if (/[\uac00-\ud7af]/.test(sample)) return 'ko'
+  if (count(/[\u3400-\u9fff]/g) > sample.length * 0.2) return 'zh'
+  const words = (sample.toLowerCase().match(/[a-zà-ÿąćęłńóśźż]+/g) || []).slice(0, 4000)
+  if (!words.length) return 'en'
+  let best = 'en', bestScore = 0
+  for (const [lang, list] of Object.entries(STOP_WORDS)) {
+    const set = new Set(list)
+    let n = 0
+    for (const w of words) if (set.has(w)) n++
+    const score = n / words.length
+    if (score > bestScore) { bestScore = score; best = lang }
+  }
+  return bestScore > 0.01 ? best : 'en'
+}
+function bookLangName(lang = bookLang()) {
+  try { return new Intl.DisplayNames([UI_LANG() === 'ru' ? 'ru-RU' : UI_LANG() === 'zh' ? 'zh-CN' : 'en-US'], { type: 'language' }).of(lang) || lang } catch { return lang }
 }
 
-/** 当前朗读方式和声音：设置里没选过、或选的声音这台设备没有，就挑一个合适的 */
+/** Current voice: if it wasn't chosen yet, pick a voice matching the book language. */
 function currentVoice() {
   const s = S.settings
   let engine = s.engine || (S.status && S.status.edge && S.status.edge.ready ? 'edge' : 'browser')
@@ -496,7 +529,7 @@ function currentVoice() {
     const list = player.browserVoices()
     if (!list.some(v => v.voiceURI === voice)) {
       const lang = bookLang()
-      const pref = lang === 'zh' ? [/^zh[-_]CN/i, /^zh/i] : [/^en[-_]US/i, /^en/i]
+      const pref = lang === 'zh' ? [/^zh[-_]CN/i, /^zh/i] : lang === 'en' ? [/^en[-_]US/i, /^en/i] : [new RegExp('^' + lang + '[-_]', 'i'), new RegExp('^' + lang, 'i'), /^en/i]
       const local1 = list.filter(v => v.localService !== false)
       voice = ''
       for (const re of pref) {
@@ -505,14 +538,12 @@ function currentVoice() {
       }
     }
   }
-  if (engine === 'edge' && !voice) voice = bookLang() === 'zh' ? 'zh-CN-YunxiNeural' : 'en-US-AndrewNeural'
+  if (engine === 'edge' && !voice) voice = EDGE_DEFAULT_BY_LANG[bookLang()] || 'en-US-AndrewMultilingualNeural'
   if (engine === 'ming' && !voice) voice = '灵小雅'
-  // API 语音：选的那个 Key 删了（或没选过）就用第一个 Key 的默认声音
   if (engine === 'cloud' && (!voice || !S.status.cloud.ids.includes(voice.split(':')[0]))) voice = S.status.cloud.first
   if (engine === 'kokoro' && !voice) voice = 'f01'
   return { engine, voice }
 }
-
 function applyVoice() {
   const { engine, voice } = currentVoice()
   player.setVoice(engine, voice)
@@ -788,13 +819,14 @@ async function openVoice() {
     if (tab === 'browser') {
       const list = player.browserVoices()
       const lang = bookLang()
-      const sameLang = v => (lang === 'zh' ? /^(zh|cmn|yue)/i : /^en/i).test(v.lang)
+      const sameLang = v => (lang === 'zh' ? /^(zh|cmn|yue)/i : lang === 'en' ? /^en/i : new RegExp('^' + lang + '(?:[-_]|$)', 'i')).test(v.lang)
       // 高级 / 增强版排前面，苹果那几个「趣味」声音排后面
       const rank = v => (/premium|enhanced|高级|增强|優化|优化/i.test(v.name) ? 0 : /^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/.test(v.name) ? 2 : 1)
       const shown = (showAll ? list : list.filter(sameLang))
       const pool = shown.length ? shown : list
       const sorted = [...pool].sort((a, b) => (sameLang(b) - sameLang(a)) || rank(a) - rank(b) || (/^yue/i.test(a.lang) - /^yue/i.test(b.lang)) || a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name))
-      inner = list.length ? `<div class="field"><label class="row"><span class="grow">这台设备上的${showAll || !shown.length ? '' : lang === 'zh' ? '中文' : '英文'}声音（${pool.length} 个）</span>
+      const deviceVoiceLabel = UI_LANG() === 'zh' ? (showAll || !shown.length ? `本机声音（${pool.length}）` : `本机${bookLangName(lang)}声音（${pool.length}）`) : UI_LANG() === 'ru' ? (showAll || !shown.length ? `Голоса этого устройства (${pool.length})` : `Голоса этого устройства — ${bookLangName(lang)} (${pool.length})`) : (showAll || !shown.length ? `On-device voices (${pool.length})` : `On-device voices — ${bookLangName(lang)} (${pool.length})`)
+      inner = list.length ? `<div class="field"><label class="row"><span class="grow">${deviceVoiceLabel}</span>
         <span><input type="checkbox" id="v-all" ${showAll ? 'checked' : ''}> 显示所有语言</span></label>
         <select class="input" id="v-sel">${sorted.map(v => `<option value="${esc(v.voiceURI)}" ${active.engine === 'browser' && v.voiceURI === active.voice ? 'selected' : ''}>${esc(v.name)}（${esc(v.lang)}）${v.localService === false ? ' · 在线' : ''}</option>`).join('')}</select></div>
         <div class="row"><button class="btn primary" id="v-use">用这个声音</button></div>

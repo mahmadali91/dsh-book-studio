@@ -1,8 +1,8 @@
-# Книжная мастерская · Book Studio 4.1.0
+# Книжная мастерская · Book Studio 4.2.0
 
 [![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e)](https://www.npmjs.com/package/dsh-book-studio)
 [![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square)](https://github.com/mahmadali91/dsh-book-studio/blob/main/LICENSE)
-[![tests: 67 passed](https://img.shields.io/badge/tests-67%20passed-0f766e?style=flat-square)](#разработка-и-тесты)
+[![tests: 72 passed](https://img.shields.io/badge/tests-72%20passed-0f766e?style=flat-square)](#разработка-и-тесты)
 [![DeepSeek Harness](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)](https://www.npmjs.com/package/dsh-book-studio)
 
 **Русский** · [English](README.en.md) · [中文](README.zh.md)
@@ -12,7 +12,7 @@
 
 ## Жанровые темы и кликабельный обзор
 
-Book Studio 4.1 подбирает оформление под книгу. **children** — детская: яркая, игровая, с цветным SVG-баннером, картинками и откликом на нажатие. **science** — научная: строгая сетка, холодный синий, схемы и точные формулировки. **medical** — медицинская: спокойная клиническая палитра, чёткие предупреждения и границы. **fiction** — художественная: кремовая бумага, бордо, бронза и антиква. **business** — деловая: графит, белый и насыщенный синий. **editorial** — универсальная. Тема меняет не только цвет, но и тон, шрифты, иллюстрации, плотность и интерактив.
+Book Studio 4.2 подбирает оформление под книгу. **children** — детская: яркая, игровая, с цветным SVG-баннером, картинками и откликом на нажатие. **science** — научная: строгая сетка, холодный синий, схемы и точные формулировки. **medical** — медицинская: спокойная клиническая палитра, чёткие предупреждения и границы. **fiction** — художественная: кремовая бумага, бордо, бронза и антиква. **business** — деловая: графит, белый и насыщенный синий. **editorial** — универсальная. Тема меняет не только цвет, но и тон, шрифты, иллюстрации, плотность и интерактив.
 
 Скажите «детская книга» или добавьте к команде `--theme children` (также `science`, `medical`, `fiction`, `business`). Если тема не указана, `/bookall` выберет её по содержанию книги. `/bookall` теперь собирает `index.html`: перед заголовком каждой карточки стоит SVG-иконка, а кликабельна вся площадь карточки; ссылки PDF/PNG/CSV остаются отдельными. Уже готовый HTML можно перекрасить: `node scripts/theme.mjs apply children book-studio/<slug>/mindmap.html` из папки плагина.
 
@@ -22,15 +22,17 @@ Book Studio 4.1 подбирает оформление под книгу. **chi
 
 ## Книги и аудиокниги в одном плагине
 
-В версии 4.1 встроен весь функционал **dsh-audiobook 0.8.1** (MIT, автор AIcivilization) — отдельно устанавливать его больше не нужно. В правой боковой панели DSH появляется раздел **«搜书听»** («найди книгу и слушай»):
+В версии 4.2 встроен весь функционал **dsh-audiobook 0.8.1** (MIT, автор AIcivilization) — отдельно устанавливать его больше не нужно. В правой боковой панели DSH появляется раздел **«搜书听»** («найди книгу и слушай»):
 
-- **поиск книг** в Project Gutenberg, Wikisource, Internet Archive, Standard Ebooks и собственных OPDS-каталогах;
+- **поиск книг** в Project Gutenberg, Internet Archive, Standard Ebooks, Open Library (каталог) и Wikisource на 17 языках, включая русский, украинский, немецкий, французский, испанский, итальянский, португальский, польский, нидерландский, шведский, японский, корейский, арабский, иврит и персидский, плюс собственные OPDS-каталоги;
 - **импорт** EPUB, PDF с текстовым слоем, TXT, DOCX, Markdown, HTML, RTF/DOC (последние два — на macOS);
 - **прослушивание** с подсветкой текущего абзаца, переходом по клику, регулировкой скорости и запоминанием места;
-- **голоса:** браузерный TTS, Microsoft Edge (нужен интернет), локальный Kokoro, локальный Ming на Apple Silicon и API-голоса со своим ключом;
+- **голоса:** браузерный TTS, Microsoft Edge (нужен интернет; 14 языков, голос подбирается по языку книги), локальный Kokoro, локальный Ming на Apple Silicon и API-голоса со своим ключом;
 - **экспорт в MP3** целиком или по главам (один файл или ZIP), с субтитрами LRC/SRT; генерация идёт в фоне;
 - **голосовые заметки** с локальной расшифровкой, привязанные к месту книги; обсуждение с AI прочитанного, заметок и книги без спойлеров;
 - **9 инструментов для чата:** `audiobook_search`, `audiobook_download`, `audiobook_books`, `audiobook_import`, `audiobook_text`, `audiobook_goto`, `audiobook_add_note`, `audiobook_notes`, `audiobook_export`.
+
+Внешние ссылки «Искать в других местах» по умолчанию универсальны: Google, Bing, DuckDuckGo, Yandex, Brave Search, Baidu, Google Books, Open Library, WorldCat, Goodreads, Internet Archive, Project Gutenberg, Wikisource, Douban Books и WeRead. Список можно изменить в «Управлении адресами поиска». Open Library — это каталог-навигатор: по нему можно найти издание и открыть его страницу, но не скачать книгу напрямую. Для скачивания остаются Project Gutenberg, Internet Archive, Standard Ebooks и многоязычная Wikisource.
 
 Книги, прогресс, заметки и настройки аудиомодуля хранятся в `~/.dsh/dsh-audiobook`. Edge-озвучка отправляет текст в Microsoft, API-голоса — выбранному провайдеру; браузерный TTS, Kokoro и Ming работают локально. Команды, шаблоны и экспорт Книжной мастерской не изменились. Параметры `ffmpeg`, `threads`, `workers`, `provider`, `model`, `edge` по-прежнему можно задать в `config` плагина. Интерфейс аудиомодуля следует языку, выбранному в DSH: русский, английский или китайский (для остальных языков — английский). Исходники адаптированы в `vendor/dsh-audiobook` и распространяются на условиях MIT © 2026 AIcivilization — см. [сторонние компоненты](docs/THIRD-PARTY.md).
 
@@ -234,7 +236,7 @@ node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
 
 ```bash
 cd plugins/dsh-book-studio
-node --test tests/*.test.mjs      # 67 тестов
+node --test tests/*.test.mjs      # 72 теста
 ```
 
 Структура пакета: index.js (команды, обработчики и запуск аудиомодуля), prompts.js (задания), client.js (адаптированный UI dsh-audiobook), scripts/ (finalize, scaffold, deep, translate, epub-import, render-mermaid, languages), templates/ (HTML и Markdown), vendor/mermaid/ (mermaid.min.js 13.0.0, MIT), docs/ (включая THIRD-PARTY.md), tests/.

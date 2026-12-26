@@ -15,11 +15,21 @@ import { uploadsDir } from './paths.js'
 
 /** 没自定义过时给的几个：都是正规的网页，打开后用户自己看 */
 export const DEFAULT_WEB = [
-  { id: 'baidu', name: '百度', kind: 'web', url: 'https://www.baidu.com/s?wd={q}' },
-  { id: 'bing', name: '必应', kind: 'web', url: 'https://cn.bing.com/search?q={q}' },
   { id: 'google', name: 'Google', kind: 'web', url: 'https://www.google.com/search?q={q}' },
-  { id: 'douban', name: '豆瓣读书', kind: 'web', url: 'https://search.douban.com/book/subject_search?search_text={q}' },
-  { id: 'weread', name: '微信读书', kind: 'web', url: 'https://weread.qq.com/web/search/global?keyword={q}' },
+  { id: 'bing', name: 'Bing', kind: 'web', url: 'https://www.bing.com/search?q={q}' },
+  { id: 'duckduckgo', name: 'DuckDuckGo', kind: 'web', url: 'https://duckduckgo.com/?q={q}' },
+  { id: 'yandex', name: 'Yandex', kind: 'web', url: 'https://yandex.ru/search/?text={q}' },
+  { id: 'brave', name: 'Brave Search', kind: 'web', url: 'https://search.brave.com/search?q={q}' },
+  { id: 'baidu', name: 'Baidu', kind: 'web', url: 'https://www.baidu.com/s?wd={q}' },
+  { id: 'googlebooks', name: 'Google Books', kind: 'web', url: 'https://www.google.com/search?tbm=bks&q={q}' },
+  { id: 'openlibrary', name: 'Open Library', kind: 'web', url: 'https://openlibrary.org/search?q={q}' },
+  { id: 'worldcat', name: 'WorldCat', kind: 'web', url: 'https://search.worldcat.org/search?q={q}' },
+  { id: 'goodreads', name: 'Goodreads', kind: 'web', url: 'https://www.goodreads.com/search?q={q}' },
+  { id: 'ia-web', name: 'Internet Archive', kind: 'web', url: 'https://archive.org/search?query={q}' },
+  { id: 'gutenberg-web', name: 'Project Gutenberg', kind: 'web', url: 'https://www.gutenberg.org/ebooks/search/?query={q}' },
+  { id: 'wikisource-web', name: 'Wikisource', kind: 'web', url: 'https://en.wikisource.org/w/index.php?search={q}' },
+  { id: 'douban', name: 'Douban Books', kind: 'web', url: 'https://search.douban.com/book/subject_search?search_text={q}' },
+  { id: 'weread', name: 'WeRead', kind: 'web', url: 'https://weread.qq.com/web/search/global?keyword={q}' },
 ]
 
 function bad(msg) { return Object.assign(new Error(msg), { status: 400 }) }
@@ -37,7 +47,7 @@ export function normalizeCustom(list) {
     let u
     try { u = new URL(url.replace('{q}', 'x')) } catch { throw bad(`「${name}」的地址不是网址`) }
     if (!/^https?:$/.test(u.protocol)) throw bad(`「${name}」只能是 http 或 https 地址`)
-    if (!url.includes('{q}')) throw bad(`「${name}」的地址里要有 {q}，代表要搜的词，例如 https://www.baidu.com/s?wd={q}`)
+    if (!url.includes('{q}')) throw bad(`「${name}」的地址里要有 {q}，代表要搜的词，例如 https://example.com/search?q={q}`)
     let id = String((x && x.id) || '').replace(/[^a-z0-9-]/gi, '').slice(0, 24) || `c${k}`
     while (seen.has(id)) id += 'x'
     seen.add(id)

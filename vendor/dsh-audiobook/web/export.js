@@ -53,7 +53,9 @@ export function initExport(d) {
     // 默认声音：正在用的服务器语音；用的是浏览器朗读就默认 Edge
     const cv = d.currentVoice()
     let engine = cv.engine !== 'browser' && readyOf(status, cv.engine) ? cv.engine : 'edge'
-    const FALLBACK = { edge: 'zh-CN-YunxiNeural', kokoro: 'f01', ming: '灵小雅' }
+    const bLang = d.bookLang ? d.bookLang() : 'en'
+    const edgeFallback = ((voices.edge && voices.edge.voices) || []).find(v => v.lang === bLang)
+    const FALLBACK = { edge: (edgeFallback && edgeFallback.id) || 'en-US-AndrewMultilingualNeural', kokoro: 'f01', ming: '灵小雅' }
     const pickVoice = e => (cv.engine === e ? cv.voice : settings.voices[e]) || (e === 'cloud' ? (status.cloud && status.cloud.first) || '' : FALLBACK[e])
     let voice = pickVoice(engine)
     const opt = { from: 0, to: chs.length - 1, split: d.local.get('exportSplit', 'one'), subs: d.local.get('exportSubs', true) }

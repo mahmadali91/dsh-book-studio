@@ -1,6 +1,6 @@
-# 图书工坊 · Book Studio 4.1.0
+# 图书工坊 · Book Studio 4.2.0
 
-![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 67 passed](https://img.shields.io/badge/tests-67%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
+![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 72 passed](https://img.shields.io/badge/tests-72%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
 
 [Русский](README.md) · [English](README.en.md) · **中文**
 
@@ -8,7 +8,7 @@
 
 ## 题材主题与可点击总览
 
-Book Studio 4.1 会按图书题材调整设计。**children** 面向童书：明快、好玩，带彩色 SVG 横幅、插画和点击反馈；**science** 面向科学：严谨网格、冷蓝配色、图表与精确措辞；**medical** 面向医学：平静的临床配色、清晰警示与证据边界；**fiction** 面向文学：米色纸张、酒红、古铜与衬线体；**business** 面向商业：石墨、白色与高饱和蓝；**editorial** 为通用默认。主题不仅改变颜色，也改变语气、字体、插画、信息密度与交互。
+Book Studio 4.2 会按图书题材调整设计。**children** 面向童书：明快、好玩，带彩色 SVG 横幅、插画和点击反馈；**science** 面向科学：严谨网格、冷蓝配色、图表与精确措辞；**medical** 面向医学：平静的临床配色、清晰警示与证据边界；**fiction** 面向文学：米色纸张、酒红、古铜与衬线体；**business** 面向商业：石墨、白色与高饱和蓝；**editorial** 为通用默认。主题不仅改变颜色，也改变语气、字体、插画、信息密度与交互。
 
 可以说“童书”，或在命令后加 `--theme children`（也支持 `science`、`medical`、`fiction`、`business`）。未指定时，`/bookall` 会按内容选择主题。`/bookall` 现在还会生成 `index.html`：每张卡片标题前都有 SVG 图标，整张卡片可点击，同时 PDF/PNG/CSV 链接仍可单独点击。已有 HTML 可在插件目录重设主题：`node scripts/theme.mjs apply children book-studio/<slug>/mindmap.html`。
 
@@ -18,15 +18,17 @@ Book Studio 4.1 会按图书题材调整设计。**children** 面向童书：明
 
 ## 一个插件，图书与有声书
 
-Book Studio 4.1 已内置 **dsh-audiobook 0.8.1** 的全部功能（MIT，作者 AIcivilization），无需单独安装有声书插件。DSH 右侧栏新增 **「搜书听」** 标签页：
+Book Studio 4.2 已内置 **dsh-audiobook 0.8.1** 的全部功能（MIT，作者 AIcivilization），无需单独安装有声书插件。DSH 右侧栏新增 **「搜书听」** 标签页：
 
-- **搜书**：Project Gutenberg、Wikisource、Internet Archive、Standard Ebooks 及自定义 OPDS 书库；
+- **搜书**：Project Gutenberg、Internet Archive、Standard Ebooks、Open Library（图书目录），以及支持 17 种语言的 Wikisource（英语、俄语、乌克兰语、德语、法语、西班牙语、意大利语、葡萄牙语、波兰语、荷兰语、瑞典语、日语、韩语、阿拉伯语、希伯来语、波斯语和中文）及自定义 OPDS 书库；
 - **导入**：EPUB、带文字层的 PDF、TXT、DOCX、Markdown、HTML，以及 macOS 上的 RTF/DOC；
 - **朗读**：当前段落高亮、点击跳转、调速、记住听到哪里；
-- **声音**：浏览器朗读、Microsoft Edge（联网）、本地 Kokoro、Apple Silicon 本机 Ming，以及自带密钥的 API 语音；
+- **声音**：浏览器朗读、Microsoft Edge（联网；14 种语言，按书籍语言自动选声）、本地 Kokoro、Apple Silicon 本机 Ming，以及自带密钥的 API 语音；
 - **导出 MP3**：整本或指定章节（单文件或按章 ZIP），可带 LRC/SRT 字幕，后台生成；
 - **语音心得**：本地转写并挂到书中位置；可与 AI 讨论已读内容、心得，并避免剧透；
 - **9 个对话工具**：`audiobook_search`、`audiobook_download`、`audiobook_books`、`audiobook_import`、`audiobook_text`、`audiobook_goto`、`audiobook_add_note`、`audiobook_notes`、`audiobook_export`。
+
+“去别处搜”的默认外部链接已全球化：Google、Bing、DuckDuckGo、Yandex、Brave Search、百度、Google Books、Open Library、WorldCat、Goodreads、Internet Archive、Project Gutenberg、Wikisource、豆瓣读书和微信读书，均可在“管理搜索地址”中修改。Open Library 是发现书目用的目录，可打开版本页面但不直接下载；全文下载来自 Project Gutenberg、Internet Archive、Standard Ebooks 和多语言 Wikisource。
 
 书籍、进度、心得与有声书设置保存在 `~/.dsh/dsh-audiobook`。Edge 朗读会把文字发送到 Microsoft，API 语音会把文字发给你选择的提供商；浏览器朗读、Kokoro 和 Ming 在本机运行。Book Studio 原有的命令、模板与导出保持不变。`ffmpeg`、`threads`、`workers`、`provider`、`model`、`edge` 等配置仍可写在插件 `config` 中。有声书界面跟随 DSH 所选语言：俄语、英语或中文（其他语言回退为英语）。源码改编后位于 `vendor/dsh-audiobook`，采用 MIT © 2026 AIcivilization 许可，详见[第三方组件](docs/THIRD-PARTY.md)。
 
@@ -178,7 +180,7 @@ node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
 
 ```bash
 cd plugins/dsh-book-studio
-node --test tests/*.test.mjs      # 67 个测试
+node --test tests/*.test.mjs      # 72 个测试
 ```
 
 文件：index.js（命令与有声书宿主集成）、prompts.js（任务说明）、client.js（改编自 dsh-audiobook 的界面）、scripts/（finalize、scaffold、deep、translate、epub-import、render-mermaid、languages）、templates/、vendor/mermaid/（MIT，Mermaid 13.0.0）、docs/、tests/。许可证：MIT，见 LICENSE 与 docs/THIRD-PARTY.md。

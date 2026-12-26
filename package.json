@@ -1,7 +1,7 @@
 {
   "name": "dsh-book-studio",
-  "version": "4.1.0",
-  "description": "Book Studio 4.1 — books + audiobooks inside DeepSeek Harness: genre-themed mindmap, comic, onepager, flashcards, weekplan, quiz, clickable overview, deep notes, translation and EPUB import, plus audiobook search, import, read-aloud sidebar, MP3 export with subtitles, voice notes and localized audiobook tools (Russian, English, Chinese; based on dsh-audiobook 0.8.1).",
+  "version": "4.2.0",
+  "description": "Book Studio 4.2 — books + audiobooks inside DeepSeek Harness: genre-themed book materials, localized audiobook reader (ru/en/zh), global web search links (Google, Bing, DuckDuckGo, Yandex, Brave, Baidu and more), multilingual Wikisource (17 languages), Project Gutenberg, Internet Archive, Standard Ebooks, Open Library discovery catalog, OPDS, MP3 export with subtitles, notes and AI.",
   "type": "module",
   "exports": {
     ".": "./index.js",

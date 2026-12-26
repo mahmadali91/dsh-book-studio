@@ -195,7 +195,7 @@ export function createHandler(o) {
         }
         if (path === '/search') {
           const { customSources } = await getSettings()
-          return send(res, 200, await findBooks(q.get('q') || '', { llm: o.llm ? o.llm() : null, catalogs: customSources }))
+          return send(res, 200, await findBooks(q.get('q') || '', { llm: o.llm ? o.llm() : null, catalogs: customSources, lang: q.get('lang') || '' }))
         }
         if (path === '/websearch') {
           const query = String(q.get('q') || '').trim().slice(0, 200)

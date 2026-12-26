@@ -1,6 +1,6 @@
-# Book Studio · dsh-book-studio 4.1.0
+# Book Studio · dsh-book-studio 4.2.0
 
-![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 67 passed](https://img.shields.io/badge/tests-67%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
+![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 72 passed](https://img.shields.io/badge/tests-72%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
 
 [Русский](README.md) · **English** · [中文](README.zh.md)
 
@@ -8,7 +8,7 @@ A universal DeepSeek Harness plugin for working with a book: an idea map, comic,
 
 ## Genre themes and clickable overview
 
-Book Studio 4.1 adapts the design to the book. **children** is bright and playful, with a colourful SVG banner, illustrations and a tap response. **science** uses a strict grid, cold blue, diagrams and precise wording. **medical** uses a calm clinical palette, clear warnings and limits. **fiction** brings cream paper, burgundy, bronze and a literary serif. **business** uses graphite, white and strong blue. **editorial** is the universal default. A theme changes not only colour, but also tone, typography, illustration, density and interaction.
+Book Studio 4.2 adapts the design to the book. **children** is bright and playful, with a colourful SVG banner, illustrations and a tap response. **science** uses a strict grid, cold blue, diagrams and precise wording. **medical** uses a calm clinical palette, clear warnings and limits. **fiction** brings cream paper, burgundy, bronze and a literary serif. **business** uses graphite, white and strong blue. **editorial** is the universal default. A theme changes not only colour, but also tone, typography, illustration, density and interaction.
 
 Say “children’s book” or add `--theme children` to a command (also `science`, `medical`, `fiction`, `business`). If no theme is given, `/bookall` chooses one from the book’s content. `/bookall` now builds `index.html`: every card has an SVG icon before its title, the whole card is clickable, and the PDF/PNG/CSV links remain separate. To restyle existing HTML from the plugin directory: `node scripts/theme.mjs apply children book-studio/<slug>/mindmap.html`.
 
@@ -18,15 +18,17 @@ Every material page (`mindmap.html`, `comic.html`, `onepager.html`, `flashcards.
 
 ## Books and audiobooks in one plugin
 
-Book Studio 4.1 embeds the complete **dsh-audiobook 0.8.1** feature set (MIT, by AIcivilization); the separate audiobook plugin is no longer needed. The DSH right sidebar now includes the **搜书听** (“search, then listen”) tab:
+Book Studio 4.2 embeds the complete **dsh-audiobook 0.8.1** feature set (MIT, by AIcivilization); the separate audiobook plugin is no longer needed. The DSH right sidebar now includes the **搜书听** (“search, then listen”) tab:
 
-- **search** Project Gutenberg, Wikisource, Internet Archive, Standard Ebooks and custom OPDS catalogs;
+- **search** Project Gutenberg, Internet Archive, Standard Ebooks, Open Library (catalog), multilingual Wikisource in 17 languages (including English, Russian, Ukrainian, German, French, Spanish, Italian, Portuguese, Polish, Dutch, Swedish, Japanese, Korean, Arabic, Hebrew and Persian), and custom OPDS catalogs;
 - **import** EPUB, text-layer PDF, TXT, DOCX, Markdown, HTML, and RTF/DOC (the last two on macOS);
 - **listen** with the current paragraph highlighted, click-to-jump, speed control and saved position;
-- **voices:** browser TTS, Microsoft Edge (online), local Kokoro, local Ming on Apple Silicon, and bring-your-own-key API voices;
+- **voices:** browser TTS, Microsoft Edge (online; 14 languages with a voice chosen from the book language), local Kokoro, local Ming on Apple Silicon, and bring-your-own-key API voices;
 - **MP3 export** of the whole book or selected chapters (single file or chapter ZIP) with LRC/SRT subtitles, generated in the background;
 - **voice notes** transcribed locally and anchored to a place in the book, plus spoiler-aware AI discussion of what you have read and your notes;
 - **9 chat tools:** `audiobook_search`, `audiobook_download`, `audiobook_books`, `audiobook_import`, `audiobook_text`, `audiobook_goto`, `audiobook_add_note`, `audiobook_notes`, `audiobook_export`.
+
+The default “Search elsewhere” links are universal: Google, Bing, DuckDuckGo, Yandex, Brave Search, Baidu, Google Books, Open Library, WorldCat, Goodreads, Internet Archive, Project Gutenberg, Wikisource, Douban Books and WeRead. Edit them in Manage search sources. Open Library is a discovery catalog: it opens an edition page and is not a direct download source. Full-text downloads come from Project Gutenberg, Internet Archive, Standard Ebooks and multilingual Wikisource.
 
 Books, progress, notes and audiobook settings live in `~/.dsh/dsh-audiobook`. Edge speech sends text to Microsoft and API voices send it to the chosen provider; browser TTS, Kokoro and Ming stay local. Existing Book Studio commands, templates and export are unchanged. `ffmpeg`, `threads`, `workers`, `provider`, `model` and `edge` can still be set in the plugin `config`. The audiobook interface follows the language selected in DSH: Russian, English or Chinese (other languages fall back to English). Its sources are adapted in `vendor/dsh-audiobook` under MIT © 2026 AIcivilization — see [third-party components](docs/THIRD-PARTY.md).
 
@@ -178,7 +180,7 @@ Non-fiction: thesis → evidence → frameworks → critique. Fiction: character
 
 ```bash
 cd plugins/dsh-book-studio
-node --test tests/*.test.mjs      # 67 tests
+node --test tests/*.test.mjs      # 72 tests
 ```
 
 Files: index.js (commands and audiobook host integration), prompts.js (tasks), client.js (adapted dsh-audiobook UI), scripts/ (finalize, scaffold, deep, translate, epub-import, render-mermaid, languages), templates/ (HTML and Markdown), vendor/mermaid/ (MIT, Mermaid 13.0.0), docs/, tests/. License: MIT, see LICENSE and docs/THIRD-PARTY.md.

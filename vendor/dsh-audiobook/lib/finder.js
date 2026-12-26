@@ -56,11 +56,11 @@ function guessOf(r, guesses) {
 
 /**
  * @param {string} query
- * @param {{ llm?: { complete: Function } | null, catalogs?: object[] }} [o] catalogs：自定义搜索地址（其中的 OPDS 书库一起搜）
+ * @param {{ llm?: { complete: Function } | null, catalogs?: object[], lang?: string }} [o] catalogs / lang: UI language hints for Wikisource
  */
-export async function findBooks(query, { llm, catalogs = [] } = {}) {
+export async function findBooks(query, { llm, catalogs = [], lang = '' } = {}) {
   const q = String(query || '').trim().slice(0, 200)
-  const direct = searchSources(q).catch(e => ({ results: [], failed: [e.message] }))
+  const direct = searchSources(q, { lang }).catch(e => ({ results: [], failed: [e.message] }))
   const mine = searchOpds(catalogs, q)
   let guesses = []
   let note = ''
@@ -69,7 +69,7 @@ export async function findBooks(query, { llm, catalogs = [] } = {}) {
   }
   // 按猜到的书名再搜一轮（去重，最多 6 次）
   const titles = [...new Set(guesses.flatMap(g => [g.title, g.hant, g.original]).filter(Boolean))].filter(t => norm(t) !== norm(q)).slice(0, 6)
-  const more = await Promise.all(titles.map(t => searchSources(t).catch(() => ({ results: [], failed: [] }))))
+  const more = await Promise.all(titles.map(t => searchSources(t, { lang }).catch(() => ({ results: [], failed: [] }))))
   const first = await direct
   const own = await mine
 

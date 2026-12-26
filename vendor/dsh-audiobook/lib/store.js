@@ -136,7 +136,7 @@ export async function listBooks() {
 // ———————————————————— 设置 ————————————————————
 
 export const ENGINES = ['browser', 'edge', 'kokoro', 'ming', 'cloud']
-export const DEFAULT_SETTINGS = { engine: '', voices: { browser: '', edge: 'zh-CN-YunxiNeural', kokoro: 'f01', ming: '灵小雅', cloud: '' }, rate: 1, sleep: 0, customSources: null }
+export const DEFAULT_SETTINGS = { engine: '', voices: { browser: '', edge: '', kokoro: 'f01', ming: '灵小雅', cloud: '' }, rate: 1, sleep: 0, customSources: null }
 
 export async function getSettings() {
   const s = await readJson(settingsPath(), {})

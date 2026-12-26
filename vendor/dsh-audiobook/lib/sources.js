@@ -19,15 +19,24 @@ import { pipeline } from 'node:stream/promises'
 import { decodeEntities } from './extract.js'
 import { uploadsDir } from './paths.js'
 
-export const SOURCES = {
-  gutenberg: { label: '古腾堡计划', home: 'https://www.gutenberg.org' },
-  'wikisource-zh': { label: '中文维基文库', home: 'https://zh.wikisource.org' },
-  'wikisource-en': { label: '英文维基文库', home: 'https://en.wikisource.org' },
-  archive: { label: 'Internet Archive', home: 'https://archive.org' },
-  standardebooks: { label: 'Standard Ebooks', home: 'https://standardebooks.org' },
+export const WIKISOURCE_LANGS = {
+  en: 'English', ru: 'Russian', uk: 'Ukrainian', de: 'German', fr: 'French', es: 'Spanish', it: 'Italian', pt: 'Portuguese', pl: 'Polish', nl: 'Dutch', sv: 'Swedish', zh: 'Chinese', ja: 'Japanese', ko: 'Korean', ar: 'Arabic', he: 'Hebrew', fa: 'Persian',
 }
 
-const UA = 'dsh-audiobook (https://github.com/AIcivilization/dsh-audiobook)'
+export const SOURCES = {
+  gutenberg: { label: 'Project Gutenberg', home: 'https://www.gutenberg.org' },
+  archive: { label: 'Internet Archive', home: 'https://archive.org' },
+  standardebooks: { label: 'Standard Ebooks', home: 'https://standardebooks.org' },
+  openlibrary: { label: 'Open Library', home: 'https://openlibrary.org', catalogOnly: true },
+}
+for (const [code, name] of Object.entries(WIKISOURCE_LANGS)) {
+  SOURCES[`wikisource-${code}`] = { label: `Wikisource · ${name}`, home: `https://${code}.wikisource.org` }
+}
+
+/** Sources whose full text can be downloaded into the shelf. Catalog-only sources are shown as discovery links. */
+export const DOWNLOADABLE_SOURCES = Object.fromEntries(Object.entries(SOURCES).filter(([, v]) => !v.catalogOnly))
+
+const UA = 'Book Studio / dsh-audiobook (https://github.com/mahmadali91/dsh-book-studio)'
 const MAX_BYTES = 100 * 1024 * 1024
 
 function bad(msg) { return Object.assign(new Error(msg), { status: 400 }) }
@@ -45,7 +54,7 @@ const tag = (xml, name) => {
 
 // ———————————————————— 古腾堡 ————————————————————
 
-const LANGS = { Chinese: '中文', English: '英文', German: '德语', French: '法语', Spanish: '西班牙语', Italian: '意大利语', Dutch: '荷兰语', Finnish: '芬兰语', Portuguese: '葡萄牙语', Russian: '俄语', Swedish: '瑞典语', Danish: '丹麦语', Norwegian: '挪威语', Latin: '拉丁语', Greek: '希腊语', Japanese: '日语', Esperanto: '世界语', Polish: '波兰语', Hungarian: '匈牙利语', Czech: '捷克语', Tagalog: '他加禄语', Catalan: '加泰罗尼亚语', Welsh: '威尔士语', Hebrew: '希伯来语' }
+const GUT_LANGS = { Chinese: 'zh', English: 'en', German: 'de', French: 'fr', Spanish: 'es', Italian: 'it', Dutch: 'nl', Finnish: 'fi', Portuguese: 'pt', Russian: 'ru', Swedish: 'sv', Danish: 'da', Norwegian: 'no', Latin: 'la', Greek: 'el', Japanese: 'ja', Esperanto: 'eo', Polish: 'pl', Hungarian: 'hu', Czech: 'cs', Tagalog: 'tl', Catalan: 'ca', Welsh: 'cy', Hebrew: 'he', Ukrainian: 'uk', Korean: 'ko', Arabic: 'ar', Turkish: 'tr' }
 
 export function parseGutenbergOpds(xml) {
   const out = []
@@ -56,12 +65,12 @@ export function parseGutenbergOpds(xml) {
     const author = tag(entry, 'content')
     // 非英文的书在标题后面标着语言：(Chinese)、(German)……
     const m = /\s*\(([A-Z][a-z]+)\)\s*$/.exec(title)
-    const langName = m && LANGS[m[1]] ? m[1] : ''
+    const langName = m && GUT_LANGS[m[1]] ? m[1] : ''
     if (langName) title = title.slice(0, m.index)
-    const lang = langName === 'Chinese' || /[\u3400-\u9fff]/.test(title) ? 'zh' : ''
+    const lang = GUT_LANGS[langName] || (/[\u3400-\u9fff]/.test(title) ? 'zh' : '')
     out.push({
       source: 'gutenberg', ref: id[1], title, author, lang,
-      snippet: langName && langName !== 'Chinese' && langName !== 'English' ? `${LANGS[langName]}版` : '',
+      snippet: langName && langName !== 'Chinese' && langName !== 'English' ? langName : '',
       link: `https://www.gutenberg.org/ebooks/${id[1]}`,
     })
   }
@@ -142,9 +151,35 @@ export function cleanStandardEbooks(doc) {
   return { ...doc, chapters: chapters.length ? chapters : doc.chapters }
 }
 
+// ———————————————————— Open Library (catalog discovery) ————————————————————
+const OL_LANGS = { eng: 'en', rus: 'ru', ukr: 'uk', deu: 'de', ger: 'de', fra: 'fr', fre: 'fr', spa: 'es', ita: 'it', por: 'pt', pol: 'pl', nld: 'nl', dut: 'nl', swe: 'sv', zho: 'zh', chi: 'zh', jpn: 'ja', kor: 'ko', ara: 'ar', heb: 'he', fas: 'fa', per: 'fa' }
+
+/** Open Library — открытый всемирный каталог книг. Это метаданные/обнаружение, а не полнотекстовый источник для скачивания. */
+export function parseOpenLibrary(j) {
+  return ((j && j.docs) || []).map((d) => {
+    const key = String(d.key || '')
+    const title = String(d.title || '').trim()
+    if (!key || !title) return null
+    const author = Array.isArray(d.author_name) ? d.author_name.slice(0, 2).join(', ') : String(d.author_name || '')
+    const rawLang = Array.isArray(d.language) ? d.language : [d.language]
+    const lang = (rawLang || []).map(x => OL_LANGS[String(x || '').toLowerCase()]).find(Boolean) || ''
+    const year = d.first_publish_year ? String(d.first_publish_year) : ''
+    return {
+      source: 'openlibrary', ref: key, title, author, lang,
+      snippet: year, link: `https://openlibrary.org${key}`, catalogOnly: true,
+    }
+  }).filter(Boolean)
+}
+
+async function searchOpenLibrary(q) {
+  const fields = 'key,title,author_name,first_publish_year,language,ebook_access,edition_count'
+  const u = `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=20&fields=${encodeURIComponent(fields)}`
+  return parseOpenLibrary(JSON.parse(await getText(u, 20000)))
+}
+
 // ———————————————————— 维基文库 ————————————————————
 
-const WS_HOST = { 'wikisource-zh': 'zh.wikisource.org', 'wikisource-en': 'en.wikisource.org' }
+const WS_HOST = Object.fromEntries(Object.keys(WIKISOURCE_LANGS).map(code => [`wikisource-${code}`, `${code}.wikisource.org`]))
 
 export function parseWikisourceSearch(j, source) {
   const list = (j && j.query && j.query.search) || []
@@ -158,7 +193,7 @@ export function parseWikisourceSearch(j, source) {
       ref: x.title,
       title: x.title,
       author: '',
-      lang: source === 'wikisource-zh' ? 'zh' : 'en',
+      lang: source.replace(/^wikisource-/, ''),
       snippet: decodeEntities(String(x.snippet || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim().slice(0, 80),
       link: `https://${WS_HOST[source]}/wiki/${encodeURIComponent(x.title)}`,
     }))
@@ -232,21 +267,53 @@ const shortLine = t => { const f = t.split('\n')[0]; return f.length > 24 ? f.sl
  * 在所有书源里搜（并行；某个书源挂了不影响别的）
  * @returns {{ results: object[], failed: string[] }}
  */
+/** Which Wikisource language editions are worth querying for this query/UI language. */
+export function wikisourceLangsFor(query, uiLang = '') {
+  const text = String(query || '')
+  const set = new Set()
+  const add = code => { if (WIKISOURCE_LANGS[code]) set.add(code) }
+  if (/[\u3040-\u30ff]/.test(text)) add('ja')
+  if (/[\uac00-\ud7af]/.test(text)) add('ko')
+  if (/[\u3400-\u9fff]/.test(text)) add('zh')
+  if (/[\u0400-\u04ff]/.test(text)) { add('ru'); add('uk') }
+  if (/[\u0590-\u05ff]/.test(text)) add('he')
+  if (/[\u0600-\u06ff]/.test(text)) { add('fa'); add('ar') }
+  if (/[A-Za-z]/.test(text)) {
+    add('en'); add('de'); add('fr'); add('es')
+    if (/[ąćęłńóśźż]/i.test(text)) add('pl')
+    if (/[ãõ]/i.test(text)) add('pt')
+    if (/[àèìòù]/i.test(text)) add('it')
+    if (/[äöüß]/i.test(text)) add('de')
+  }
+  const ui = String(uiLang || '').toLowerCase().split(/[-_]/)[0]
+  if (ui) add(ui)
+  if (!set.size) add('en')
+  return [...set].slice(0, 7)
+}
+
+/**
+ * Search integrated full-text sources and catalog databases in parallel.
+ * A failing provider does not cancel the others.
+ * @returns {{ results: object[], failed: string[] }}
+ */
 export async function searchSources(q, { lang } = {}) {
   const query = String(q || '').trim().slice(0, 100)
   if (!query) throw bad('请输入要搜的书名、作者或关键词')
   const cjk = /[㐀-鿿]/.test(query)
-  const jobs = [['gutenberg', () => searchGutenberg(query)], ['archive', () => searchArchive(query)]]
-  if (!cjk) jobs.push(['standardebooks', () => searchStandardEbooks(query)])
-  if (cjk || lang === 'zh') jobs.push(['wikisource-zh', () => searchWikisource(query, 'wikisource-zh')])
-  if (!cjk || lang === 'en') jobs.push(['wikisource-en', () => searchWikisource(query, 'wikisource-en')])
+  const jobs = [
+    ['gutenberg', () => searchGutenberg(query)],
+    ['archive', () => searchArchive(query)],
+    ['openlibrary', () => searchOpenLibrary(query)],
+  ]
+  if (/[A-Za-z]/.test(query)) jobs.push(['standardebooks', () => searchStandardEbooks(query)])
+  for (const code of wikisourceLangsFor(query, lang)) jobs.push([`wikisource-${code}`, () => searchWikisource(query, `wikisource-${code}`)])
   const settled = await Promise.allSettled(jobs.map(([, fn]) => fn()))
   const results = []
   const failed = []
   settled.forEach((r, k) => {
     if (r.status === 'fulfilled') results.push(...r.value)
     else failed.push(jobs[k][0].startsWith('wikisource')
-      ? `${SOURCES[jobs[k][0]].label}（DSH 所在的网络连不上维基，中国大陆常见）`
+      ? `${SOURCES[jobs[k][0]].label}（维基文库网络不可用）`
       : SOURCES[jobs[k][0]].label)
   })
   return { results, failed }
@@ -266,6 +333,7 @@ async function saveTo(url, file) {
  * @returns {Promise<{ file: string, name: string }>} name：带扩展名的文件名（认格式用）
  */
 export async function downloadBook(source, ref) {
+  if (source === 'openlibrary') throw bad('Open Library 是图书目录，不能直接下载：请打开馆藏页，选择可用版本或换一个有全文的书源。')
   await mkdir(uploadsDir(), { recursive: true })
   const tmp = join(uploadsDir(), `dl-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`)
   if (source === 'gutenberg') {
@@ -283,7 +351,7 @@ export async function downloadBook(source, ref) {
   if (WS_HOST[source]) {
     const title = String(ref || '')
     if (!title || title.length > 200 || /[\u0000-\u001f]/.test(title)) throw bad('维基文库的书名不对')
-    const lang = source === 'wikisource-zh' ? 'zh' : 'en'
+    const lang = source.replace(/^wikisource-/, '')
     try {
       await saveTo(`https://ws-export.wmcloud.org/?lang=${lang}&page=${encodeURIComponent(title)}&format=epub-3`, tmp + '.epub')
     } catch (e) {

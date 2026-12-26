@@ -10,7 +10,7 @@
 import { findBooks } from '../lib/finder.js'
 import { importDocument, importFromSource } from '../lib/importer.js'
 import { addNote, allNotes, getNotes } from '../lib/notes.js'
-import { SOURCES } from '../lib/sources.js'
+import { SOURCES, DOWNLOADABLE_SOURCES } from '../lib/sources.js'
 import { chapterOf, checkId, getBook, getProgress, getSegs, getSettings, listBooks, setProgress } from '../lib/store.js'
 
 const ANY_OBJECT = { type: 'object' }
@@ -63,7 +63,7 @@ export async function buildToolDefinitions() {
   return [
     {
       name: 'audiobook_search',
-      description: '在公版书和授权免费的书源里搜书：古腾堡计划（7 万多本公版书，英文为主，也有中文古籍）、中文 / 英文维基文库（公版古籍、民国作品）、Internet Archive（标明公有领域或 CC 授权的书）、Standard Ebooks（精校英文公版书），以及用户自己配置的 OPDS 书库。' +
+      description: '在公版书和授权免费的书源里搜书：古腾堡计划（7 万多本公版书，英文为主，也有中文古籍）、中文 / 英文维基文库（公版古籍、民国作品）、Internet Archive（标明公有领域或 CC 授权的书）、Standard Ebooks（精校英文公版书）、Open Library（全球图书目录，用于发现馆藏，不直接下载），以及用户自己配置的 OPDS 书库。' +
         '用户只记得角色名或情节时，先自己判断是哪本书，再用书名搜；中文古籍可以再用繁体书名搜一次（古腾堡收的多是繁体）。' +
         '受版权保护的现代书这里搜不到，照实告诉用户，建议买正版电子书后用 audiobook_import 导入。找到后用 audiobook_download 下载。',
       parameters: params({
@@ -88,7 +88,7 @@ export async function buildToolDefinitions() {
       name: 'audiobook_download',
       description: '把 audiobook_search 搜到的一本书下载进「搜书听」书架，下载完就能在右侧栏听。维基文库的整部大书导出可能要一两分钟。',
       parameters: params({
-        source: { type: 'string', required: true, enum: [...Object.keys(SOURCES), 'opds'], description: 'audiobook_search 结果里的 source' },
+        source: { type: 'string', required: true, enum: [...Object.keys(DOWNLOADABLE_SOURCES), 'opds'], description: 'audiobook_search 结果里的 source' },
         catalog: { type: 'string', description: 'source=opds 时，audiobook_search 结果里的 catalog' },
         ref: { type: 'string', required: true, description: 'audiobook_search 结果里的 ref' },
         title: { type: 'string', description: '书名（可省略，默认从书里读）' },
