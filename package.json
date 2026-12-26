@@ -41,7 +41,7 @@
   "author": "mahmadali91",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mahmadali91/dsh-book-studio.git"
+    "url": "git+https://github.com/mahmadali91/dsh-book-studio.git"
   },
   "homepage": "https://github.com/mahmadali91/dsh-book-studio#readme",
   "bugs": {
