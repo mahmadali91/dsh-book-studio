@@ -1,7 +1,7 @@
 {
   "name": "dsh-book-studio",
-  "version": "3.0.0",
-  "description": "Book Studio 3.0 — universal DeepSeek Harness toolkit for books: mindmap, comic, onepager, flashcards with spaced repetition, weekplan, quiz, deep Obsidian notes, translation (ru/en/zh/ar/fa), HTML validation and local PNG/PDF export.",
+  "version": "3.1.0",
+  "description": "Book Studio 3.1 — universal DeepSeek Harness toolkit for books: mindmap, comic, onepager, flashcards with spaced repetition, weekplan, quiz, deep Obsidian notes, translation, EPUB import with MathML formulas/SVG diagrams/images, local export.",
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -58,9 +58,17 @@
     "translation",
     "obsidian",
     "mermaid",
-    "spaced-repetition"
+    "spaced-repetition",
+    "epub",
+    "epub2",
+    "formulas",
+    "diagrams",
+    "images"
   ],
   "publishConfig": {
     "access": "public"
+  },
+  "dependencies": {
+    "epub2": "^4.0.0"
   }
 }

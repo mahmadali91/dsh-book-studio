@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtemp, readFile, stat, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
-import { apply, COMMAND_SPECS, createCommandMessage } from '../index.js';
-import { HELP_TEXT } from '../prompts.js';
+import { apply, COMMAND_SPECS, createCommandMessage, withStudioTools, withDeepTools, withTranslateTools, withEpubTools } from '../index.js';
+import { HELP_TEXT, buildMindmapPrompt, buildBookDeepPrompt, buildBookTranslatePrompt } from '../prompts.js';
 
 const BOOK = 'Думай и богатей';
 const FILE_BLOCK = { type: 'file', name: 'book.pdf', mimeType: 'application/pdf', attachmentId: 'test-file-block' };
@@ -48,10 +51,11 @@ function invocation(rawInput, attachments = [], signal = new AbortController().s
 
 test('registers six book commands, /bookdeep, /bookhelp and /bookexport once', () => {
   const { definitions } = setup();
-  assert.deepEqual([...definitions.keys()].sort(), ['bookdeep', 'bookexport', 'bookhelp', 'booktranslate', 'comic', 'flashcards', 'mindmap', 'onepager', 'quiz', 'weekplan']);
+  assert.deepEqual([...definitions.keys()].sort(), ['bookdeep', 'bookexport', 'bookhelp', 'bookimport', 'booktranslate', 'comic', 'flashcards', 'mindmap', 'onepager', 'quiz', 'weekplan']);
   assert.equal(definitions.get('bookexport').input.attachments, undefined);
   assert.equal(definitions.get('bookdeep').input.attachments, true);
   assert.equal(definitions.get('booktranslate').input.attachments, true);
+  assert.equal(definitions.get('bookimport').input.attachments, undefined);
   for (const spec of COMMAND_SPECS) {
     const definition = definitions.get(spec.name);
     assert.ok(definition.description.length > 5);
@@ -138,7 +142,7 @@ test('/bookhelp returns the command reference without sending anything to the mo
   const result = await definitions.get('bookhelp').handler(value);
   assert.equal(result.kind, 'success');
   assert.equal(result.text, HELP_TEXT);
-  for (const name of ['mindmap', 'comic', 'onepager', 'flashcards', 'quiz', 'weekplan', '/bookhelp', '/bookexport', '/bookdeep', '/booktranslate']) {
+  for (const name of ['mindmap', 'comic', 'onepager', 'flashcards', 'quiz', 'weekplan', '/bookhelp', '/bookexport', '/bookdeep', '/booktranslate', '/bookimport']) {
     assert.ok(result.text.includes(name), 'help mentions ' + name);
   }
   assert.equal(sent.length, 0);
@@ -164,7 +168,7 @@ test('command messages have unique ids and frozen-looking shape', () => {
 });
 
 test('the help text mentions every book command and the workflow caveat', () => {
-  for (const phrase of ['/mindmap', '/comic', '/onepager', '/flashcards', '/quiz', '/weekplan', '/bookexport', '/bookdeep', '/booktranslate', 'book-studio/', 'Примеры']) {
+  for (const phrase of ['/mindmap', '/comic', '/onepager', '/flashcards', '/quiz', '/weekplan', '/bookexport', '/bookdeep', '/booktranslate', '/bookimport', 'book-studio/', 'Примеры']) {
     assert.ok(HELP_TEXT.includes(phrase), phrase);
   }
   assert.ok(HELP_TEXT.includes('FB2'), 'FB2 format is named');
@@ -319,4 +323,40 @@ test('/booktranslate requires a target language and explains available choices',
   const empty = invocation('   ', [FILE_BLOCK]);
   const r2 = await definitions.get('booktranslate').handler(empty.value);
   assert.equal(r2.kind, 'error');
+});
+
+
+test('/bookimport runs the real epub2 importer locally, returns stats and sends no model request', async () => {
+  const { definitions } = setup();
+  const dir = await mkdtemp(join(tmpdir(), 'book-studio-bookimport-'));
+  try {
+    const out = join(dir, 'source');
+    const result = await definitions.get('bookimport').handler({ rawInput: '"/Users/ali/Documents/deepseek-harness/default-workspace/plugins/dsh-book-studio/tests/fixtures/formulas.epub" --out "' + out + '" --json', attachments: [], agent: { session: { header: { cwd: dir } }, followup() { assert.fail('bookimport must not call the model'); } } });
+    assert.equal(result.kind, 'success', result.text);
+    assert.match(result.text, /Формулы и диаграммы/);
+    assert.match(result.text, /формул: 2/);
+    assert.match(result.text, /SVG-схем: 1/);
+    assert.match(result.text, /изображений: 2/);
+    const v = JSON.parse(await readFile(join(out, 'visuals.json'), 'utf8'));
+    assert.equal(v.formulas.length, 2);
+    assert.match(v.diagrams[0].title, /Столбцы/);
+    assert.ok((await stat(join(out, 'visuals.html'))).size > 1000);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('/bookimport without a path explains usage and invalid files do not pretend success', async () => {
+  const { definitions } = setup();
+  const r = await definitions.get('bookimport').handler({ rawInput: '', attachments: [], agent: { session: { header: { cwd: process.cwd() } }, followup() { assert.fail('no model'); } } });
+  assert.equal(r.kind, 'error'); assert.match(r.text, /bookimport/);
+  const bad = await definitions.get('bookimport').handler({ rawInput: 'no-such-file.epub', attachments: [], agent: { session: { header: { cwd: process.cwd() } }, followup() { assert.fail('no model'); } } });
+  assert.equal(bad.kind, 'error'); assert.match(bad.text, /Не удалось импортировать EPUB/);
+});
+
+test('all prompt families include EPUB import + visual analysis guidance; deep requires visuals.md', () => {
+  const t = withEpubTools(withStudioTools(buildMindmapPrompt('книга', 1), 'mindmap'));
+  for (const phrase of ['Инструменты EPUB (epub2)', 'epub-import.mjs', 'source/visuals.json', 'формулы']) assert.ok(t.includes(phrase), phrase);
+  const d = withEpubTools(withDeepTools(buildBookDeepPrompt('книга', 1)));
+  for (const phrase of ['epub-import.mjs', 'deep/visuals.md', 'F-001', 'D-001', 'I-001', '## Формулы, схемы и иллюстрации']) assert.ok(d.includes(phrase), phrase);
+  const tr = withEpubTools(withTranslateTools(buildBookTranslatePrompt('en', 1, 'en'), 'en'));
+  assert.ok(tr.includes('source/visuals.json')); assert.ok(tr.includes('формулы MathML'));
 });

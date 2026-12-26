@@ -3,7 +3,7 @@
  *
  * Шесть визуальных команд (mindmap, comic, onepager, flashcards, weekplan, quiz),
  * /bookdeep (глубокий разбор), /booktranslate (перевод ru/en/zh/ar/fa),
- * /bookexport (проверка и экспорт HTML/Mermaid), /bookhelp.
+ * /bookimport (детерминированный EPUB через epub2), /bookexport (проверка и экспорт HTML/Mermaid), /bookhelp.
  * Задания отправляются через agent.followup().
  */
 
@@ -25,6 +25,7 @@ import { getTargetLanguage } from './scripts/translate.mjs';
 import { LANGUAGES } from './scripts/languages.mjs';
 import { finalizeFile, parseCli } from './scripts/finalize.mjs';
 import { renderMermaidFile } from './scripts/render-mermaid.mjs';
+import { importEpub, parseEpubImportCli } from './scripts/epub-import.mjs';
 
 export const name = 'book-studio';
 export const inject = ['commands'];
@@ -37,6 +38,7 @@ const DEEP_TEMPLATES_DIR = join(TEMPLATES_DIR, 'deep');
 const RENDER_MERMAID_SCRIPT = join(PLUGIN_DIR, 'scripts', 'render-mermaid.mjs');
 const TRANSLATE_SCRIPT = join(PLUGIN_DIR, 'scripts', 'translate.mjs');
 const TRANSLATE_TEMPLATES_DIR = join(TEMPLATES_DIR, 'translation');
+const EPUB_IMPORT_SCRIPT = join(PLUGIN_DIR, 'scripts', 'epub-import.mjs');
 
 export const STUDIO_FILES = {
   mindmap: 'mindmap.html',
@@ -114,6 +116,13 @@ export const BOOKTRANSLATE_SPEC = {
   accepted: 'Перевод книги: задание передано ассистенту.\nДальше — пакет translation.md, glossary.md и progress.md.'
 };
 
+export const BOOKIMPORT_SPEC = {
+  name: 'bookimport',
+  description: 'EPUB → метаданные, оглавление, главы, формулы MathML, SVG-схемы и изображения',
+  input: { hint: '<файл.epub> [--out папка] [--force] [--no-gallery]' },
+  usage: 'Импорт EPUB: /bookimport "путь/к/книге.epub" [--out "book-studio/<slug>/source"] [--force] [--no-gallery]. Например: /bookimport book.epub --out book-studio/moya-kniga/source',
+};
+
 export const BOOKDEEP_SPEC = {
   name: 'bookdeep',
   description: 'Глубокий разбор книги: доказательства, критика, Obsidian-заметки и Mermaid',
@@ -140,6 +149,20 @@ export function withStudioTools(prompt, kind) {
   ].join('\n');
 }
 
+/** Дописать к любому книжному заданию инструкции по детерминированному импорту EPUB (epub2). */
+export function withEpubTools(prompt) {
+  return prompt + [
+    '',
+    '## Инструменты EPUB (epub2)',
+    '- Если источник — файл .epub: сначала выполни локальный импорт: node "' + EPUB_IMPORT_SCRIPT + '" "<путь-к-файлу.epub>" --out "book-studio/<slug>/source" --json',
+    '- Импорт создаёт source/metadata.json, toc.json, chapters.json, chapters/*.txt, chapters/*.html, visuals.json, visuals.html, formulas.json, diagrams.json, images.json и assets/. Прочитай chapters.json, visuals.json и нужные главы.',
+    '- Формулы MathML ищи в formulas.json (поля mathml, text, tex), схемы — в diagrams.json, изображения — в images.json и assets/images; подписи и контекст уже собраны. Для значимых изображений используй доступный инструмент просмотра; если не можешь увидеть — опирайся на подпись и честно пометь границу.',
+    '- Если в книге есть формулы, графики, схемы, таблицы или диаграммы — обязательно разбери ключевые: что показывают, обозначения, единицы, вывод, глава. Для /bookdeep сохрани их в deep/visuals.md и упомяни в analysis.md; для остальных команд используй там, где это усиливает ответ. Не выдумывай.',
+    '- Не запускай импорт в ту же непустую папку без --force (перезапись). Если epub-import не сработал — сообщи ошибку, не подменяй разбор выдумкой.',
+    '- Для PDF/DOCX/FB2 действуют обычные доступные инструменты чтения; для EPUB используй именно этот импорт.',
+  ].join('\n');
+}
+
 /** Собрать сообщение пользователя для agent.followup(). */
 /** Дописать к заданию глубокого разбора инструкции по каркасу Obsidian-пакета и его проверке. */
 export function withDeepTools(prompt) {
@@ -147,7 +170,7 @@ export function withDeepTools(prompt) {
     '',
     '## Инструменты глубокого разбора (book-studio)',
     '- Создай каркас пакета: node "' + DEEP_SCRIPT + '" new "book-studio/<slug>/deep" --title "<название>" --author "<автор>" --genre nonfiction|fiction',
-    '- Заполни analysis.md, map.md, reading-plan.md и notes/*.md. Образец атомарной заметки: ' + join(DEEP_TEMPLATES_DIR, 'note.md'),
+    '- Заполни analysis.md, map.md, reading-plan.md и notes/*.md; при наличии формул, схем, графиков и картинок — ещё deep/visuals.md. Образец атомарной заметки: ' + join(DEEP_TEMPLATES_DIR, 'note.md') + '; образец visuals.md: ' + join(DEEP_TEMPLATES_DIR, 'visuals.md'),
     '- После заполнения обязательно запусти: node "' + DEEP_SCRIPT + '" check "book-studio/<slug>/deep"',
     '- Скрипт проверит YAML (tags, author, status, genre), разделы по жанру, доказательные ссылки, Mermaid, 10+ заметок и wikilinks. Если есть ошибки — исправь и повтори check.',
     '- После успешного check отрисуй Mermaid локально: node "' + RENDER_MERMAID_SCRIPT + '" "book-studio/<slug>/deep/map.md" — рядом появятся map.svg и map.png. Если рендер не удался, исправь Mermaid и повтори.',
@@ -161,12 +184,37 @@ export function handleBookDeep(invocation) {
   const request = trimmed(invocation.rawInput);
   const attachments = Array.isArray(invocation.attachments) ? invocation.attachments : [];
   if (request.length === 0 && attachments.length === 0) return { kind: 'error', text: BOOKDEEP_SPEC.usage };
-  const prompt = withDeepTools(buildBookDeepPrompt(request, attachments.length));
+  const prompt = withEpubTools(withDeepTools(buildBookDeepPrompt(request, attachments.length)));
   const message = createCommandMessage(prompt, attachments);
   const agent = invocation.agent;
   if (!agent || typeof agent.followup !== 'function') return { kind: 'error', text: 'Агент недоступен: не удалось отправить задание.' };
   agent.followup(message);
   return { kind: 'success', text: BOOKDEEP_SPEC.accepted };
+}
+
+/** /bookimport — прямой локальный разбор EPUB без запроса к модели. */
+export async function handleBookImport(invocation) {
+  if (invocation.signal?.aborted) return { kind: 'error', text: 'Команда отменена.' };
+  const raw = trimmed(invocation.rawInput);
+  if (!raw) return { kind: 'error', text: BOOKIMPORT_SPEC.usage };
+  let parsed;
+  try { parsed = parseEpubImportCli(splitBookExportArgs(raw)); } catch (e) { return { kind: 'error', text: 'Ошибка аргументов: ' + e.message + '\n' + BOOKIMPORT_SPEC.usage }; }
+  if (parsed.help || !parsed.file) return { kind: 'error', text: BOOKIMPORT_SPEC.usage };
+  const baseDir = invocation.agent?.session?.header?.cwd || process.cwd();
+  try {
+    const r = await importEpub(parsed.file, { cwd: baseDir, outDir: parsed.outDir || undefined, force: parsed.force, gallery: parsed.gallery });
+    const lines = [
+      'book-studio · epub-import · ' + r.outDir,
+      (r.metadata.title || 'Книга') + ' — ' + (r.metadata.author || 'автор не указан') + ' · язык: ' + (r.metadata.language || 'не указан'),
+      'глав: ' + r.counts.chapters + ' · слов: ' + r.counts.words + ' · формул: ' + r.counts.formulas + ' · SVG-схем: ' + r.counts.diagrams + ' · изображений: ' + r.counts.images + ' · таблиц: ' + r.counts.tables,
+      'Файлы: metadata.json, toc.json, chapters.json, visuals.json, chapters/*.txt, assets/',
+      r.gallery ? 'Галерея исходных визуалов: ' + r.outDir + '/' + r.gallery : 'Галерея не создавалась (--no-gallery).',
+      'Дальше: /bookdeep — разбор с deep/visuals.md; /booktranslate <язык> — перевод; /bookexport — экспорт готового HTML.',
+    ];
+    return { kind: 'success', text: lines.join('\n') };
+  } catch (e) {
+    return { kind: 'error', text: 'Не удалось импортировать EPUB: ' + (e && e.message || e) + '\nПроверьте путь к файлу. ' + BOOKIMPORT_SPEC.usage };
+  }
 }
 
 /** Дописать к заданию перевода инструкции по каркасу и проверке. */
@@ -191,7 +239,7 @@ export function handleBookTranslate(invocation) {
   if (request.length === 0) return { kind: 'error', text: BOOKTRANSLATE_SPEC.usage + ' Языки: ' + Object.keys(LANGUAGES).join(', ') + '.' };
   const target = getTargetLanguage(request);
   if (!target) return { kind: 'error', text: 'Не понял язык перевода. ' + BOOKTRANSLATE_SPEC.usage + ' Языки: ' + Object.keys(LANGUAGES).join(', ') + '.' };
-  const prompt = withTranslateTools(buildBookTranslatePrompt(request, attachments.length, target), target);
+  const prompt = withEpubTools(withTranslateTools(buildBookTranslatePrompt(request, attachments.length, target), target));
   const message = createCommandMessage(prompt, attachments);
   const agent = invocation.agent;
   if (!agent || typeof agent.followup !== 'function') return { kind: 'error', text: 'Агент недоступен: не удалось отправить задание.' };
@@ -224,7 +272,7 @@ export function handleSpec(spec, invocation) {
     return { kind: 'error', text: spec.usage };
   }
 
-  const prompt = withStudioTools(spec.buildPrompt(request, attachments.length), spec.name);
+  const prompt = withEpubTools(withStudioTools(spec.buildPrompt(request, attachments.length), spec.name));
   const message = createCommandMessage(prompt, attachments);
   const agent = invocation.agent;
   if (!agent || typeof agent.followup !== 'function') {
@@ -333,6 +381,12 @@ export function apply(ctx) {
     input: BOOKTRANSLATE_SPEC.input,
     handler: (invocation) => handleBookTranslate(invocation),
   }), 'book-studio: /booktranslate');
+  ctx.effect(() => ctx.commands.register({
+    name: 'bookimport',
+    description: BOOKIMPORT_SPEC.description,
+    input: BOOKIMPORT_SPEC.input,
+    handler: (invocation) => handleBookImport(invocation),
+  }), 'book-studio: /bookimport');
   ctx.effect(() => ctx.commands.register({
     name: 'bookexport',
     description: 'Проверить книжный HTML и сделать PNG-превью и PDF',

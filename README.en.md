@@ -1,13 +1,13 @@
-# Book Studio · dsh-book-studio 3.0
+# Book Studio · dsh-book-studio 3.1
 
 [Русский](README.md) · **English** · [中文](README.zh.md)
 
-A universal DeepSeek Harness plugin for working with a book: an idea map, comic, one-page plan, flashcards, weekly plan, quiz, evidence-based Obsidian notes, book translation and local export without external API keys.
+A universal DeepSeek Harness plugin for working with a book: an idea map, comic, one-page plan, flashcards, weekly plan, quiz, evidence-based Obsidian notes, book translation, EPUB parsing with formulas/diagrams/images and local export without external API keys.
 
 ## Requirements
 
 - DeepSeek Harness (tested with 0.3.0-rc.5).
-- Node.js 22+ for export, /bookdeep and /booktranslate (built-in WebSocket).
+- Node.js 22+ for export, /bookdeep, /bookimport and /booktranslate (built-in WebSocket).
 - Google Chrome/Chromium for PNG/PDF and Mermaid rendering; set BOOK_STUDIO_CHROME to override its path.
 - The normal DSH model handles the chosen task. The bundled scripts are local.
 
@@ -23,7 +23,7 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 
 Reload the plugin or restart DSH if needed. Type a command first in the message box and attach a book (PDF, EPUB, FB2, DOCX, TXT, Markdown).
 
-## Commands — 10
+## Commands — 11
 
 | Command | Purpose | Output |
 |---|---|---|
@@ -35,6 +35,7 @@ Reload the plugin or restart DSH if needed. Type a command first in the message 
 | `/quiz [book or file]` | 15–30 questions, 2–5 options, feedback, score, printable list | quiz.html + PNG/PDF |
 | `/bookdeep [book or file]` | Deep analysis: thesis, evidence, confidence, critique, case, practice, glossary; Obsidian pack and Mermaid | deep/analysis.md, map.md, notes/*.md |
 | `/booktranslate <language> [book or file]` | Translate a book from its source language into the chosen one (ru/en/zh/ar/fa) | translations/<code>/translation.md, glossary.md, progress.md |
+| `/bookimport <file.epub> [--out folder] [--force] [--no-gallery]` | Deterministic local EPUB import: metadata, TOC, chapters, MathML formulas, inline SVG diagrams, images and captions | source/metadata.json, toc.json, chapters/*.txt, visuals.json, visuals.html, assets/ |
 | `/bookexport <file.html | map.md> [options]` | Validate HTML and export PNG/PDF; validate and render Mermaid SVG/PNG with no model request | <name>-preview.png, <name>.pdf or map.svg, map.png |
 | `/bookhelp` | Command reference and examples | text in chat |
 
@@ -48,6 +49,10 @@ Reload the plugin or restart DSH if needed. Type a command first in the message 
 6. Open HTML in a browser, PDF/PNG beside it, the Markdown pack in Obsidian, and CSV in Anki.
 
 The result is saved under `book-studio/<slug>/` in the current workspace. A complete example for the book "Выступать легко" is in book-studio/vystupat-legko/ (start with index.html).
+
+### Books with formulas, diagrams or images
+
+When an EPUB is attached to `/bookdeep` or another book command, the assistant first runs the local EPUB import (or run `/bookimport book.epub --out book-studio/<slug>/source` yourself). It then reads `source/visuals.json`, looks at the important images and explains the key formulas, charts and tables. For `/bookdeep` it writes the selected visuals to `deep/visuals.md`.
 
 ## Languages
 
@@ -63,7 +68,9 @@ book-studio/<slug>/
   flashcards.html + flashcards.csv
   weekplan.html quiz.html
   …-preview.png / ….pdf for every HTML file
-  deep/analysis.md  map.md  map.svg  map.png  reading-plan.md  notes/*.md
+  source/          from /bookimport: metadata.json, toc.json, chapters/*.txt,
+                   visuals.json, visuals.html, assets/images/*, assets/diagrams/*
+  deep/analysis.md  map.md  map.svg  map.png  visuals.md  reading-plan.md  notes/*.md
   translations/<ru|en|zh|ar|fa>/translation.md  glossary.md  progress.md
 ```
 
@@ -75,9 +82,24 @@ node scripts/finalize.mjs book-studio/my-book/quiz.html --check
 node scripts/deep.mjs check book-studio/my-book/deep
 node scripts/render-mermaid.mjs book-studio/my-book/deep/map.md
 node scripts/translate.mjs check book-studio/my-book/translations/en
+
+# EPUB → metadata, TOC, chapters, MathML formulas, SVG, images and visuals.html
+node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
 ```
 
 `scaffold.mjs` builds HTML skeletons (add `--cards cards.json` or `--questions questions.json` for content). `deep.mjs new` and `translate.mjs new` create Markdown pack scaffolds.
+
+## EPUB, formulas, diagrams and images
+
+`/bookimport` uses **epub2 4.0.0** (ISC, Node.js 22+) through `scripts/epub-import.mjs`:
+
+- extracts metadata (metadata.json, metadata.raw.json), TOC (toc.json, toc.md), manifest and chapter map (chapters.json);
+- saves chapters as source XHTML and readable .txt; formulas, diagrams and images are marked by ID: `[[Формула F-001]]`, `[[Диаграмма D-001]]`, `[[Иллюстрация I-001: caption]]`;
+- collects MathML formulas (formulas.json: mathml, readable text, TeX annotation when present, context), inline SVG diagrams (diagrams.json, assets/diagrams/), images (images.json, assets/images/), captions and chapters;
+- builds a self-contained `visuals.html` gallery: MathML formulas rendered, SVG diagrams and images embedded; it can be opened in a browser or printed;
+- `deep/visuals.md` is the semantic digest of key visuals: ID, chapter, what is shown, symbols, takeaway, link to the book thesis.
+
+Limits: epub2 reads UTF-8 EPUB; formulas are extracted from MathML (TeX from annotation when present), while raster formulas and charts remain images — the assistant analyses them via captions and available image-viewing tools and must say so if an image is unreadable. PDF/DOCX are read via document tools.
 
 ## Deep analysis
 
@@ -98,4 +120,4 @@ cd plugins/dsh-book-studio
 node --test tests/*.test.mjs
 ```
 
-Files: index.js (commands), prompts.js (tasks), scripts/ (finalize, scaffold, deep, translate, render-mermaid, languages), templates/ (HTML and Markdown), vendor/mermaid/ (MIT, Mermaid 13.0.0), tests/. License: MIT, see LICENSE.
+Files: index.js (commands), prompts.js (tasks), scripts/ (finalize, scaffold, deep, translate, epub-import, render-mermaid, languages), templates/ (HTML and Markdown), vendor/mermaid/ (MIT, Mermaid 13.0.0), tests/. License: MIT, see LICENSE.

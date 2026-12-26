@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Книжная мастерская",
-    "description": "Универсальный разбор книги: /mindmap, /comic, /onepager, /flashcards, /weekplan, /quiz, /bookdeep, /booktranslate, /bookexport и /bookhelp. Готовые HTML-шаблоны, автопроверка, PNG/PDF-экспорт, глубокий разбор для Obsidian с Mermaid, переводы ru/en/zh/ar/fa, 30–36 интерактивных карточек с интервальным повторением и викторины. Интерфейс и документация — на русском, английском и китайском. Экспорт работает локально через Chrome; нужны Node.js 22+ и DSH."
+    "description": "Book Studio 3.1 — универсальный разбор книги: /mindmap, /comic, /onepager, /flashcards, /weekplan, /quiz, /bookdeep, /booktranslate, /bookimport, /bookexport и /bookhelp. HTML-шаблоны, автопроверка, PNG/PDF, доказательный разбор для Obsidian с Mermaid, переводы ru/en/zh/ar/fa, 30–36 карточек с интервальным повторением, викторины. /bookimport через epub2 извлекает метаданные, оглавление, главы, формулы MathML, SVG-схемы, изображения и подписи, строит галерею visuals.html; /bookdeep объясняет ключевые визуалы в deep/visuals.md. Языки документации и метаданных: русский, английский, китайский. Нужны Node.js 22+ и Chrome для экспорта."
   }
 }

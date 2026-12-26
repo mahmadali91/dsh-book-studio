@@ -1,13 +1,13 @@
-# 图书工坊 · Book Studio 3.0
+# 图书工坊 · Book Studio 3.1
 
 [Русский](README.md) · [English](README.en.md) · **中文**
 
-面向 DeepSeek Harness 的通用书籍工具包：思维导图、漫画、一页计划、抽认卡、周计划、测验、可用于 Obsidian 的证据型深度笔记、书籍翻译和本地导出。无需外部 API 密钥。
+面向 DeepSeek Harness 的通用书籍工具包：思维导图、漫画、一页计划、抽认卡、周计划、测验、可用于 Obsidian 的证据型深度笔记、书籍翻译、带公式/图表/图片的 EPUB 解析和本地导出。无需外部 API 密钥。
 
 ## 要求
 
 - DeepSeek Harness（在 0.3.0-rc.5 上测试）。
-- Node.js 22+（用于 /bookexport、/bookdeep、/booktranslate；需要内置 WebSocket）。
+- Node.js 22+（用于 /bookexport、/bookdeep、/bookimport、/booktranslate；需要内置 WebSocket）。
 - Google Chrome/Chromium 用于 PNG/PDF 和 Mermaid 渲染；可用 BOOK_STUDIO_CHROME 指定浏览器路径。
 - 任务由 DSH 模型完成；插件自带脚本在本地运行。
 
@@ -23,7 +23,7 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 
 必要时重新加载插件或重启 DSH。在消息开头输入命令，并附上书籍文件（PDF、EPUB、FB2、DOCX、TXT、Markdown）。
 
-## 命令 — 10 个
+## 命令 — 11 个
 
 | 命令 | 用途 | 结果 |
 |---|---|---|
@@ -35,6 +35,7 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 | `/quiz [书名或文件]` | 15–30 道题，2–5 个选项，解析、计分、可打印 | quiz.html + PNG/PDF |
 | `/bookdeep [书名或文件]` | 深度分析：论点、证据、置信度、批评、案例、练习、术语表；Obsidian 笔记和 Mermaid 图 | deep/analysis.md、map.md、notes/*.md |
 | `/booktranslate <语言> [书名或文件]` | 把书翻译成所选语言（ru/en/zh/ar/fa） | translations/<代码>/translation.md、glossary.md、progress.md |
+| `/bookimport <文件.epub> [--out 文件夹] [--force] [--no-gallery]` | 本地确定性解析 EPUB：元数据、目录、章节、MathML 公式、内嵌 SVG 图、图片和图注 | source/metadata.json、toc.json、chapters/*.txt、visuals.json、visuals.html、assets/ |
 | `/bookexport <文件.html | map.md> [选项]` | 校验 HTML 并导出 PNG/PDF；校验 Mermaid 并导出 SVG/PNG（不调用模型） | <name>-preview.png、<name>.pdf 或 map.svg、map.png |
 | `/bookhelp` | 命令说明与示例 | 聊天文本 |
 
@@ -48,6 +49,10 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 6. HTML 在浏览器打开，PDF/PNG 位于旁边，Markdown 包用 Obsidian 打开，CSV 导入 Anki。
 
 结果保存在工作区的 `book-studio/<slug>/` 中。示例《Выступать легко》的完整包位于 book-studio/vystupat-legko/，入口是 index.html。
+
+### 带公式、图表或图片的书
+
+把 EPUB 附加到 `/bookdeep` 或其他图书命令时，助手会先运行本地 EPUB 导入（也可以自己运行 `/bookimport book.epub --out book-studio/<slug>/source`），然后读取 `source/visuals.json`，查看重要图片，解释关键公式、图表和表格。`/bookdeep` 会把关键视觉材料写入 `deep/visuals.md`。
 
 ## 语言
 
@@ -63,7 +68,9 @@ book-studio/<slug>/
   flashcards.html + flashcards.csv
   weekplan.html quiz.html
   …-preview.png / ….pdf（每个 HTML 的预览和 PDF）
-  deep/analysis.md  map.md  map.svg  map.png  reading-plan.md  notes/*.md
+  source/          来自 /bookimport：metadata.json、toc.json、chapters/*.txt、
+                   visuals.json、visuals.html、assets/images/*、assets/diagrams/*
+  deep/analysis.md  map.md  map.svg  map.png  visuals.md  reading-plan.md  notes/*.md
   translations/<ru|en|zh|ar|fa>/translation.md  glossary.md  progress.md
 ```
 
@@ -75,9 +82,24 @@ node scripts/finalize.mjs book-studio/my-book/quiz.html --check
 node scripts/deep.mjs check book-studio/my-book/deep
 node scripts/render-mermaid.mjs book-studio/my-book/deep/map.md
 node scripts/translate.mjs check book-studio/my-book/translations/en
+
+# EPUB → 元数据、目录、章节、MathML 公式、SVG、图片和 visuals.html
+node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
 ```
 
 `scaffold.mjs` 可创建 HTML 骨架（用 `--cards cards.json` 或 `--questions questions.json` 导入内容）；`deep.mjs new` 和 `translate.mjs new` 创建 Markdown 包骨架。
+
+## EPUB、公式、图表和图片
+
+`/bookimport` 通过 `scripts/epub-import.mjs` 使用 **epub2 4.0.0**（ISC，Node.js 22+）：
+
+- 提取元数据（metadata.json、metadata.raw.json）、目录（toc.json、toc.md）、manifest 和章节映射（chapters.json）；
+- 保存原始 XHTML 和可读 .txt；公式、图表和图片用 ID 标记：`[[Формула F-001]]`、`[[Диаграмма D-001]]`、`[[Иллюстрация I-001: 图注]]`；
+- 收集 MathML 公式（formulas.json：mathml、可读文本、存在时的 TeX annotation、上下文）、内嵌 SVG 图（diagrams.json、assets/diagrams/）、图片（images.json、assets/images/）、图注和章节；
+- 生成自包含的 `visuals.html` 画廊：MathML 公式可显示，SVG 图和图片已内嵌，可在浏览器打开或打印；
+- `deep/visuals.md` 是关键视觉材料的语义解析：ID、章节、画面、符号、结论及与书中论点的联系。
+
+限制：epub2 处理 UTF-8 EPUB；公式从 MathML 提取（如有 annotation 则含 TeX），位图公式和图表仍为图片，助手会依据图注和可用的看图工具分析，看不清时会明确说明。PDF/DOCX 通过文档工具读取。
 
 ## 深度分析
 
@@ -98,4 +120,4 @@ cd plugins/dsh-book-studio
 node --test tests/*.test.mjs
 ```
 
-文件：index.js（命令）、prompts.js（任务说明）、scripts/（finalize、scaffold、deep、translate、render-mermaid、languages）、templates/、vendor/mermaid/（MIT，Mermaid 13.0.0）、tests/。许可证：MIT，见 LICENSE。
+文件：index.js（命令）、prompts.js（任务说明）、scripts/（finalize、scaffold、deep、translate、epub-import、render-mermaid、languages）、templates/、vendor/mermaid/（MIT，Mermaid 13.0.0）、tests/。许可证：MIT，见 LICENSE。

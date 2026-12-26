@@ -1,21 +1,22 @@
-# Книжная мастерская · Book Studio 3.0
+# Книжная мастерская · Book Studio 3.1
 
 **Русский** · [English](README.en.md) · [中文](README.zh.md)
 
-Универсальный DSH-плагин для работы с книгой: карта идей, комикс, одностраничник, карточки, недельный план, викторина, глубокий доказательный разбор для Obsidian, перевод на пять языков и локальный экспорт без внешних API.
+Универсальный DSH-плагин для работы с книгой: карта идей, комикс, одностраничник, карточки, недельный план, викторина, глубокий доказательный разбор для Obsidian, перевод на пять языков, разбор EPUB с формулами, схемами и иллюстрациями и локальный экспорт без внешних API.
 
 ## Что умеет
 
 - **Понять книгу:** /mindmap, /bookdeep — тезисы, объяснения, примеры, доказательства с главами, критика и вопросы.
 - **Применить книгу:** /onepager, /weekplan — шаги под вашу цель и срок; /comic — история в панелях; /flashcards — повторение; /quiz — самопроверка.
 - **Сохранить и перевести:** /bookdeep создаёт Obsidian-пакет (analysis.md, map.md, reading-plan.md, notes/); /booktranslate — перевод книги с кодом языка.
+- **Разобрать EPUB и визуалы:** /bookimport детерминированно читает EPUB через epub2 — метаданные, оглавление, главы, MathML-формулы, встроенные SVG-схемы, изображения и подписи; /bookdeep объясняет важные формулы и графики в deep/visuals.md.
 - **Проверить и экспортировать:** /bookexport проверяет HTML или Mermaid и делает PNG/PDF/SVG без запроса к модели.
 - **Языки:** исходники и переводы — русский (ru), английский (en), китайский (zh), арабский (ar), персидский (fa). Метаданные и документация — на русском, английском и китайском.
 
 ## Требования
 
 - DeepSeek Harness (проверено на 0.3.0-rc.5).
-- Node.js 22+ для /bookexport, /bookdeep и /booktranslate (нужен встроенный WebSocket).
+- Node.js 22+ для /bookexport, /bookdeep, /bookimport и /booktranslate (нужен встроенный WebSocket).
 - Google Chrome/Chromium только для PNG/PDF и рендера Mermaid. Путь можно задать через BOOK_STUDIO_CHROME.
 - Интернет нужен только обычной модели DSH для выполнения задания. Все скрипты плагина работают локально.
 
@@ -32,7 +33,7 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 
 После установки при необходимости перечитайте плагин или перезапустите DSH. Команда вводится первой в строке сообщения; книгу можно прикрепить файлом (PDF, EPUB, FB2, DOCX, TXT, Markdown).
 
-## Команды — 10
+## Команды — 11
 
 | Команда | Что делает | Результат |
 |---|---|---|
@@ -44,6 +45,7 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 | `/quiz [книга или файл]` | Викторина: 15–30 вопросов, 2–5 вариантов, объяснения, счёт, печатная версия | quiz.html + PNG/PDF |
 | `/bookdeep [книга или файл]` | Глубокий разбор: гипотеза, доказательства, уверенность, критика, кейс, практикум; Obsidian-заметки и Mermaid | deep/analysis.md, deep/map.md, deep/notes/*.md |
 | `/booktranslate <язык> [книга или файл]` | Перевод книги с исходного языка на выбранный (ru/en/zh/ar/fa) | translations/<код>/translation.md, glossary.md, progress.md |
+| `/bookimport <файл.epub> [--out папка] [--force] [--no-gallery]` | Локальный детерминированный разбор EPUB: метаданные, оглавление, главы, формулы MathML, SVG-схемы, изображения и подписи | source/metadata.json, toc.json, chapters/*.txt, visuals.json, visuals.html, assets/ |
 | `/bookexport <файл.html | map.md> [опции]` | Проверка HTML и экспорт PNG/PDF; проверка Mermaid и рендер SVG/PNG без запроса к модели | <имя>-preview.png, <имя>.pdf или map.svg, map.png |
 | `/bookhelp` | Справка по командам и примерам | текст в чате |
 
@@ -60,6 +62,10 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 
 После выполнения в рабочей папке появляется проект `book-studio/<slug>/`. Полный комплект для книги «Выступать легко» лежит в book-studio/vystupat-legko/ (index.html — обзорная страница).
 
+### Книга с формулами, схемами или картинками
+
+Если приложить EPUB к `/bookdeep` или другой книжной команде, ассистент сначала запустит локальный EPUB-импорт (или вы можете выполнить `/bookimport book.epub --out book-studio/<slug>/source` вручную). Затем он читает главы и `source/visuals.json`, рассматривает важные изображения и объясняет формулы, диаграммы, графики и таблицы — а для `/bookdeep` собирает ключевые визуалы в `deep/visuals.md`.
+
 ## Языки
 
 - **Русский, английский, китайский** — локализованные метаданные и документация; модель отвечает на языке запроса.
@@ -74,10 +80,19 @@ book-studio/<slug>/
   flashcards.html + flashcards.csv
   weekplan.html  quiz.html
   mindmap-preview.png / mindmap.pdf … (к каждому HTML)
+  source/            результат /bookimport (EPUB)
+    metadata.json    метаданные книги
+    toc.json / toc.md
+    chapters/*.txt   главы с маркерами формул/схем/картинок
+    chapters/*.html  исходная XHTML-разметка
+    visuals.json     формулы F-…, SVG-схемы D-…, изображения I-…
+    visuals.html     галерея исходных визуалов
+    assets/images/   извлечённые картинки
   deep/
     analysis.md      главный разбор для Obsidian
     map.md           Mermaid-исходник
     map.svg / map.png
+    visuals.md       ключевые формулы, схемы и иллюстрации
     reading-plan.md
     notes/*.md       10–16 атомарных заметок
   translations/<ru|en|zh|ar|fa>/
@@ -103,9 +118,24 @@ node scripts/render-mermaid.mjs book-studio/my-book/deep/map.md
 
 # перевод: YAML, алфавит целевого языка, главы, заглушки
 node scripts/translate.mjs check book-studio/my-book/translations/en
+
+# EPUB → метаданные, TOC, главы, формулы MathML, SVG, картинки и visuals.html
+node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
 ```
 
 Готовые каркасы создаёт `scaffold.mjs` (HTML: mindmap, comic, onepager, flashcards, weekplan, quiz), `deep.mjs new` и `translate.mjs new`. Для сборки HTML из JSON: `--cards cards.json` или `--questions questions.json`.
+
+## EPUB, формулы, диаграммы и изображения
+
+`/bookimport` использует **epub2 4.0.0** (ISC, Node.js 22+) и локальный `scripts/epub-import.mjs`:
+
+- достаёт метаданные (`metadata.json`, `metadata.raw.json`), оглавление (`toc.json`, `toc.md`), манифест и карту глав (`chapters.json`);
+- сохраняет главы как исходный XHTML и читаемый `.txt`; формулы, схемы и картинки в тексте помечены ID вида `[[Формула F-001]]`, `[[Диаграмма D-001]]`, `[[Иллюстрация I-001: подпись]]`;
+- собирает формулы MathML (`formulas.json`: mathml, читаемый text, tex из annotation, контекст), встроенные SVG-схемы (`diagrams.json`, файлы `assets/diagrams/`), изображения (`images.json`, файлы `assets/images/`), подписи и главы;
+- генерирует самодостаточную галерею `visuals.html`: формулы отрисованы MathML, SVG-схемы и картинки встроены; её можно открыть в браузере или напечатать;
+- `deep/visuals.md` — уже смысловой разбор важных визуалов: ID, глава, что изображено, обозначения, вывод, связь с тезисом книги.
+
+Ограничения: epub2 читает UTF-8 EPUB; формулы извлекаются из MathML (TeX из annotation, если он есть), а растровые формулы и графики остаются изображениями — ассистент анализирует их по подписи и инструментом просмотра. Если картинка не читается, он обязан сказать это прямо. Обычные PDF/DOCX читаются инструментами документов.
 
 ## Глубокий разбор: что внутри
 
@@ -127,9 +157,9 @@ node scripts/translate.mjs check book-studio/my-book/translations/en
 
 ```bash
 cd plugins/dsh-book-studio
-node --test tests/*.test.mjs      # 43+ теста
+node --test tests/*.test.mjs      # 50 тестов
 ```
 
-Структура пакета: index.js (команды и обработчики), prompts.js (задания), scripts/ (finalize, scaffold, deep, translate, render-mermaid, languages), templates/ (HTML и Markdown), vendor/mermaid/ (mermaid.min.js 13.0.0, MIT), tests/.
+Структура пакета: index.js (команды и обработчики), prompts.js (задания), scripts/ (finalize, scaffold, deep, translate, epub-import, render-mermaid, languages), templates/ (HTML и Markdown), vendor/mermaid/ (mermaid.min.js 13.0.0, MIT), tests/.
 
 Лицензия MIT — см. LICENSE.
