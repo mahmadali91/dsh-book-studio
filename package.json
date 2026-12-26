@@ -1,7 +1,7 @@
 {
   "name": "dsh-book-studio",
-  "version": "3.4.0",
-  "description": "Book Studio 3.4.0 — universal DeepSeek Harness toolkit for books with genre themes (children, science, medical, fiction, business, editorial), clickable icon overview, sticky back-to-overview navigation on every material, mindmap, comic, onepager, spaced-repetition flashcards, weekplan, quiz, deep Obsidian notes, translation, EPUB import with MathML formulas/SVG diagrams/images, /bookall full cycle, local export.",
+  "version": "4.0.0",
+  "description": "Book Studio 4.0 — books + audiobooks inside DeepSeek Harness: genre-themed mindmap, comic, onepager, flashcards, weekplan, quiz, clickable overview, deep notes, translation and EPUB import, plus audiobook search, import, read-aloud sidebar, MP3 export with subtitles, voice notes and audiobook tools (dsh-audiobook integration).",
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -9,7 +9,8 @@
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./client": "./client.js"
   },
   "files": [
     "index.js",
@@ -23,7 +24,8 @@
     "vendor",
     "README.en.md",
     "README.zh.md",
-    "docs"
+    "docs",
+    "client.js"
   ],
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -36,6 +38,9 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
     }
   },
   "license": "MIT",
@@ -64,12 +69,23 @@
     "epub2",
     "formulas",
     "diagrams",
-    "images"
+    "images",
+    "audiobook",
+    "read-aloud",
+    "text-to-speech",
+    "tts",
+    "mp3",
+    "voice-notes",
+    "reading-notes",
+    "gutenberg",
+    "wikisource",
+    "audiobooks"
   ],
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
+    "dsh-audiobook": "0.8.1",
     "epub2": "^4.0.0"
   }
 }

@@ -28,6 +28,7 @@ import { LANGUAGES } from './scripts/languages.mjs';
 import { finalizeFile, parseCli } from './scripts/finalize.mjs';
 import { renderMermaidFile } from './scripts/render-mermaid.mjs';
 import { importEpub, parseEpubImportCli } from './scripts/epub-import.mjs';
+import { apply as applyAudiobook } from 'dsh-audiobook';
 
 export const name = 'book-studio';
 export const inject = ['commands'];
@@ -403,7 +404,7 @@ export async function handleBookExport(invocation) {
   }
 }
 
-export function apply(ctx) {
+export function apply(ctx, config = {}) {
   for (const spec of COMMAND_SPECS) {
     ctx.effect(() => ctx.commands.register({
       name: spec.name,
@@ -447,4 +448,11 @@ export function apply(ctx) {
     input: { hint: '<файл.html> [--check] [--no-pdf] [--no-png]' },
     handler: (invocation) => handleBookExport(invocation),
   }), 'book-studio: /bookexport');
+
+  // dsh-audiobook 0.8.1 (MIT, AIcivilization): поиск/импорт книг, озвучка,
+  // экспорт MP3, заметки и инструменты audiobook_*. В тестовом mock-ctx нет
+  // inject — там аудиоподсистема не поднимается, команды Книжной мастерской работают.
+  if (ctx && typeof ctx.inject === 'function') {
+    applyAudiobook(ctx, config && typeof config === 'object' ? config : {});
+  }
 }
