@@ -1,8 +1,8 @@
-# Книжная мастерская · Book Studio 3.1
+# Книжная мастерская · Book Studio 3.2
 
 **Русский** · [English](README.en.md) · [中文](README.zh.md)
 
-Универсальный DSH-плагин для работы с книгой: карта идей, комикс, одностраничник, карточки, недельный план, викторина, глубокий доказательный разбор для Obsidian, перевод на пять языков, разбор EPUB с формулами, схемами и иллюстрациями и локальный экспорт без внешних API.
+Универсальный DSH-плагин для работы с книгой: карта идей, комикс, одностраничник, карточки, недельный план, викторина, глубокий доказательный разбор для Obsidian, перевод на пять языков, разбор EPUB с формулами, схемами и иллюстрациями, локальный экспорт без внешних API — и одна команда /bookall, запускающая весь цикл.
 
 ## Что умеет
 
@@ -11,6 +11,7 @@
 - **Сохранить и перевести:** /bookdeep создаёт Obsidian-пакет (analysis.md, map.md, reading-plan.md, notes/); /booktranslate — перевод книги с кодом языка.
 - **Разобрать EPUB и визуалы:** /bookimport детерминированно читает EPUB через epub2 — метаданные, оглавление, главы, MathML-формулы, встроенные SVG-схемы, изображения и подписи; /bookdeep объясняет важные формулы и графики в deep/visuals.md.
 - **Проверить и экспортировать:** /bookexport проверяет HTML или Mermaid и делает PNG/PDF/SVG без запроса к модели.
+- **Запустить всё одной командой:** /bookall — полный анализ, все шесть HTML-материалов, визуалы, проверка, экспорт и итоговый отчёт; перевод — для языков из --lang.
 - **Языки:** исходники и переводы — русский (ru), английский (en), китайский (zh), арабский (ar), персидский (fa). Метаданные и документация — на русском, английском и китайском.
 
 ## Требования
@@ -33,10 +34,11 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 
 После установки при необходимости перечитайте плагин или перезапустите DSH. Команда вводится первой в строке сообщения; книгу можно прикрепить файлом (PDF, EPUB, FB2, DOCX, TXT, Markdown).
 
-## Команды — 11
+## Команды — 12
 
 | Команда | Что делает | Результат |
 |---|---|---|
+| `/bookall [книга или файл] [→ цель и срок] [--lang en,zh]` | **Всё одним запуском:** EPUB-импорт → глубокий разбор → визуалы → mindmap, comic, onepager, flashcards, weekplan, quiz → проверка и экспорт → отчёт; перевод для языков из `--lang` | `book-studio/<slug>/full-report.md` + `progress-all.md` + весь пакет |
 | `/mindmap [книга или файл]` | Карта идей: 5–7 ветвей, у каждой пояснение, 5–6 тезисов и пример; внизу главная мысль | mindmap.html + PNG/PDF |
 | `/comic [книга или эпизод]` | История комикса из 4–6 панелей с разбором приёмов | comic.html + PNG/PDF |
 | `/onepager <книга> → <цель и срок>` | Один печатный лист: 5–7 шагов с примерами | onepager.html + PNG/PDF |
@@ -50,6 +52,27 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 | `/bookhelp` | Справка по командам и примерам | текст в чате |
 
 Команда /bookhelp полезна как шпаргалка: она не вызывает модель.
+
+### Одна команда — весь цикл: /bookall
+
+`/bookall` — универсальная команда, которая запускает **все аналитические этапы и все генераторы** в одном проекте `book-studio/<slug>/`:
+
+1. детерминированный EPUB-импорт (если приложен EPUB);
+2. `/bookdeep`: analysis.md, map.md с Mermaid, notes/, reading-plan.md, visuals.md;
+3. `/mindmap`, `/comic`, `/onepager`, `/flashcards`, `/weekplan`, `/quiz` — с проверкой и экспортом PNG/PDF;
+4. разбор ключевых формул, схем, графиков, таблиц и иллюстраций;
+5. `progress-all.md` и итоговый `full-report.md` со статусами, файлами и выводами;
+6. перевод через `/booktranslate` для каждого языка из `--lang` (полный перевод — по главам).
+
+Примеры:
+
+```text
+/bookall Думай и богатей
+/bookall Выступать легко → применить приёмы на ближайшем выступлении за 7 дней
+/bookall книга.epub --lang en,zh
+```
+
+Если цель и срок не указаны, команда берёт учебную цель «понять книгу и применить главные идеи за 7 дней» и помечает это как допущение. Без `--lang` (или прямой просьбы перевести) полный перевод не запускается — экономит время и токены; остальные функции выполняются все. При длинной книге ассистент ведёт `progress-all.md`, сохраняет промежуточные результаты и продолжает с первого невыполненного этапа. `/bookall` — это задание ассистенту, поэтому оно выполняет существующие инструменты последовательно, а не заменяет их: при необходимости можно вызвать `/bookdeep`, `/mindmap`, `/quiz` и другие по отдельности.
 
 ## Как пользоваться — универсальный маршрут
 
@@ -80,6 +103,8 @@ book-studio/<slug>/
   flashcards.html + flashcards.csv
   weekplan.html  quiz.html
   mindmap-preview.png / mindmap.pdf … (к каждому HTML)
+  progress-all.md   чекбоксы этапов полного цикла (/bookall)
+  full-report.md    итоговая таблица всего пакета (/bookall)
   source/            результат /bookimport (EPUB)
     metadata.json    метаданные книги
     toc.json / toc.md
@@ -121,6 +146,8 @@ node scripts/translate.mjs check book-studio/my-book/translations/en
 
 # EPUB → метаданные, TOC, главы, формулы MathML, SVG, картинки и visuals.html
 node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
+
+# /bookall сам ведёт полный цикл; для всех его этапов доступны те же инструменты по отдельности
 ```
 
 Готовые каркасы создаёт `scaffold.mjs` (HTML: mindmap, comic, onepager, flashcards, weekplan, quiz), `deep.mjs new` и `translate.mjs new`. Для сборки HTML из JSON: `--cards cards.json` или `--questions questions.json`.
@@ -157,7 +184,7 @@ node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
 
 ```bash
 cd plugins/dsh-book-studio
-node --test tests/*.test.mjs      # 50 тестов
+node --test tests/*.test.mjs      # 52 теста
 ```
 
 Структура пакета: index.js (команды и обработчики), prompts.js (задания), scripts/ (finalize, scaffold, deep, translate, epub-import, render-mermaid, languages), templates/ (HTML и Markdown), vendor/mermaid/ (mermaid.min.js 13.0.0, MIT), tests/.

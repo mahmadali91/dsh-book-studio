@@ -51,11 +51,12 @@ function invocation(rawInput, attachments = [], signal = new AbortController().s
 
 test('registers six book commands, /bookdeep, /bookhelp and /bookexport once', () => {
   const { definitions } = setup();
-  assert.deepEqual([...definitions.keys()].sort(), ['bookdeep', 'bookexport', 'bookhelp', 'bookimport', 'booktranslate', 'comic', 'flashcards', 'mindmap', 'onepager', 'quiz', 'weekplan']);
+  assert.deepEqual([...definitions.keys()].sort(), ['bookall', 'bookdeep', 'bookexport', 'bookhelp', 'bookimport', 'booktranslate', 'comic', 'flashcards', 'mindmap', 'onepager', 'quiz', 'weekplan']);
   assert.equal(definitions.get('bookexport').input.attachments, undefined);
   assert.equal(definitions.get('bookdeep').input.attachments, true);
   assert.equal(definitions.get('booktranslate').input.attachments, true);
   assert.equal(definitions.get('bookimport').input.attachments, undefined);
+  assert.equal(definitions.get('bookall').input.attachments, true);
   for (const spec of COMMAND_SPECS) {
     const definition = definitions.get(spec.name);
     assert.ok(definition.description.length > 5);
@@ -142,7 +143,7 @@ test('/bookhelp returns the command reference without sending anything to the mo
   const result = await definitions.get('bookhelp').handler(value);
   assert.equal(result.kind, 'success');
   assert.equal(result.text, HELP_TEXT);
-  for (const name of ['mindmap', 'comic', 'onepager', 'flashcards', 'quiz', 'weekplan', '/bookhelp', '/bookexport', '/bookdeep', '/booktranslate', '/bookimport']) {
+  for (const name of ['mindmap', 'comic', 'onepager', 'flashcards', 'quiz', 'weekplan', '/bookhelp', '/bookexport', '/bookdeep', '/booktranslate', '/bookimport', '/bookall']) {
     assert.ok(result.text.includes(name), 'help mentions ' + name);
   }
   assert.equal(sent.length, 0);
@@ -168,7 +169,7 @@ test('command messages have unique ids and frozen-looking shape', () => {
 });
 
 test('the help text mentions every book command and the workflow caveat', () => {
-  for (const phrase of ['/mindmap', '/comic', '/onepager', '/flashcards', '/quiz', '/weekplan', '/bookexport', '/bookdeep', '/booktranslate', '/bookimport', 'book-studio/', 'Примеры']) {
+  for (const phrase of ['/mindmap', '/comic', '/onepager', '/flashcards', '/quiz', '/weekplan', '/bookexport', '/bookdeep', '/booktranslate', '/bookimport', '/bookall', 'book-studio/', 'Примеры']) {
     assert.ok(HELP_TEXT.includes(phrase), phrase);
   }
   assert.ok(HELP_TEXT.includes('FB2'), 'FB2 format is named');
@@ -359,4 +360,33 @@ test('all prompt families include EPUB import + visual analysis guidance; deep r
   for (const phrase of ['epub-import.mjs', 'deep/visuals.md', 'F-001', 'D-001', 'I-001', '## Формулы, схемы и иллюстрации']) assert.ok(d.includes(phrase), phrase);
   const tr = withEpubTools(withTranslateTools(buildBookTranslatePrompt('en', 1, 'en'), 'en'));
   assert.ok(tr.includes('source/visuals.json')); assert.ok(tr.includes('формулы MathML'));
+});
+
+
+test('/bookall sends one master prompt activating every generator, visual analysis, validation, export and optional translation', async () => {
+  const { definitions } = setup();
+  const { value, sent } = invocation('Думай и богатей → применить идеи за 7 дней --lang en,zh', [FILE_BLOCK]);
+  const result = definitions.get('bookall').handler(value);
+  assert.equal(result.kind, 'success', result.text);
+  assert.equal(sent.length, 1);
+  const prompt = sent[0].content.at(-1).text;
+  for (const phrase of ['# /bookall', 'book-studio/<slug>/progress-all.md', 'book-studio/<slug>/full-report.md', 'analysis.md', 'deep/', 'notes/', 'mindmap.html', 'comic.html', 'onepager.html', 'flashcards.html', 'flashcards.csv', 'weekplan.html', 'quiz.html', 'deep/visuals.md', 'translations/<', '--lang en,zh', 'deep check', 'translate check', 'bookexport']) {
+    assert.ok(prompt.includes(phrase), 'bookall prompt includes ' + phrase);
+  }
+  for (const kind of ['mindmap', 'comic', 'onepager', 'flashcards', 'weekplan', 'quiz']) assert.ok(prompt.includes(kind + ' → ' + kind + '.html'), 'bookall tool mapping has ' + kind);
+  assert.ok(prompt.includes('Инструменты EPUB (epub2)'));
+  assert.ok(prompt.includes('Не останавливайся после первого этапа'));
+  assert.ok(prompt.includes('Если пользователь не дал цель и срок'));
+});
+
+test('/bookall requires a book or attachment and never sends empty work', () => {
+  const { definitions } = setup();
+  const { value, sent } = invocation('', []);
+  const r = definitions.get('bookhelp').handler(value); // help exists and is harmless
+  assert.equal(r.kind, 'success');
+  const e = definitions.get('bookall').handler(value);
+  assert.equal(e.kind, 'error'); assert.match(e.text, /bookall/); assert.equal(sent.length, 0);
+  const { value: v2, sent: s2 } = invocation('', [FILE_BLOCK]);
+  const ok = definitions.get('bookall').handler(v2);
+  assert.equal(ok.kind, 'success'); assert.equal(s2.length, 1);
 });

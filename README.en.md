@@ -1,8 +1,8 @@
-# Book Studio · dsh-book-studio 3.1
+# Book Studio · dsh-book-studio 3.2
 
 [Русский](README.md) · **English** · [中文](README.zh.md)
 
-A universal DeepSeek Harness plugin for working with a book: an idea map, comic, one-page plan, flashcards, weekly plan, quiz, evidence-based Obsidian notes, book translation, EPUB parsing with formulas/diagrams/images and local export without external API keys.
+A universal DeepSeek Harness plugin for working with a book: an idea map, comic, one-page plan, flashcards, weekly plan, quiz, evidence-based Obsidian notes, book translation, EPUB parsing with formulas/diagrams/images, local export without external API keys — and one /bookall command that runs the whole cycle.
 
 ## Requirements
 
@@ -23,10 +23,11 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 
 Reload the plugin or restart DSH if needed. Type a command first in the message box and attach a book (PDF, EPUB, FB2, DOCX, TXT, Markdown).
 
-## Commands — 11
+## Commands — 12
 
 | Command | Purpose | Output |
 |---|---|---|
+| `/bookall [book or file] [→ goal and deadline] [--lang en,zh]` | **Everything in one run:** EPUB import → deep analysis → visuals → mindmap, comic, onepager, flashcards, weekplan, quiz → validation and export → report; translations for `--lang` languages | `book-studio/<slug>/full-report.md` + `progress-all.md` + the whole pack |
 | `/mindmap [book or file]` | Idea map: 5–7 branches with an explanation, 5–6 points and an example each | mindmap.html + PNG/PDF |
 | `/comic [book or episode]` | One vivid story as a 4–6 panel comic with an analysis of the techniques | comic.html + PNG/PDF |
 | `/onepager <book> → <goal and deadline>` | One printable A4 page with 5–7 action steps and examples | onepager.html + PNG/PDF |
@@ -38,6 +39,27 @@ Reload the plugin or restart DSH if needed. Type a command first in the message 
 | `/bookimport <file.epub> [--out folder] [--force] [--no-gallery]` | Deterministic local EPUB import: metadata, TOC, chapters, MathML formulas, inline SVG diagrams, images and captions | source/metadata.json, toc.json, chapters/*.txt, visuals.json, visuals.html, assets/ |
 | `/bookexport <file.html | map.md> [options]` | Validate HTML and export PNG/PDF; validate and render Mermaid SVG/PNG with no model request | <name>-preview.png, <name>.pdf or map.svg, map.png |
 | `/bookhelp` | Command reference and examples | text in chat |
+
+### One command for the whole cycle: /bookall
+
+`/bookall` is the universal command that launches **all analytical stages and all six generators** in one project `book-studio/<slug>/`:
+
+1. deterministic EPUB import (when an EPUB is attached);
+2. `/bookdeep`: analysis.md, map.md with Mermaid, notes/, reading-plan.md, visuals.md;
+3. `/mindmap`, `/comic`, `/onepager`, `/flashcards`, `/weekplan`, `/quiz` — each validated and exported to PNG/PDF;
+4. analysis of key formulas, diagrams, charts, tables and illustrations;
+5. `progress-all.md` and the final `full-report.md` with statuses, files and conclusions;
+6. translation via `/booktranslate` for every `--lang` language (full translation in chunks).
+
+Examples:
+
+```text
+/bookall Think and Grow Rich
+/bookall book.epub --lang en,zh
+/bookall book.epub → apply the ideas in 7 days
+```
+
+Without a goal/deadline, the command assumes “understand the book and apply its key ideas in 7 days” and marks the assumption. Without `--lang` (or an explicit translation request) the full translation is skipped — saving time and tokens; every other function runs. For a long book, the assistant maintains `progress-all.md`, saves intermediate results and resumes from the first unfinished stage. `/bookall` sends a task to the assistant, so the existing tools run sequentially under one command; individual commands still work on their own.
 
 ## Universal workflow
 
@@ -68,6 +90,8 @@ book-studio/<slug>/
   flashcards.html + flashcards.csv
   weekplan.html quiz.html
   …-preview.png / ….pdf for every HTML file
+  progress-all.md   checklist of /bookall stages
+  full-report.md    final table of the whole pack
   source/          from /bookimport: metadata.json, toc.json, chapters/*.txt,
                    visuals.json, visuals.html, assets/images/*, assets/diagrams/*
   deep/analysis.md  map.md  map.svg  map.png  visuals.md  reading-plan.md  notes/*.md
@@ -85,6 +109,8 @@ node scripts/translate.mjs check book-studio/my-book/translations/en
 
 # EPUB → metadata, TOC, chapters, MathML formulas, SVG, images and visuals.html
 node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
+
+# /bookall runs the full cycle; all individual tools remain available separately
 ```
 
 `scaffold.mjs` builds HTML skeletons (add `--cards cards.json` or `--questions questions.json` for content). `deep.mjs new` and `translate.mjs new` create Markdown pack scaffolds.

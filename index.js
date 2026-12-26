@@ -3,7 +3,8 @@
  *
  * Шесть визуальных команд (mindmap, comic, onepager, flashcards, weekplan, quiz),
  * /bookdeep (глубокий разбор), /booktranslate (перевод ru/en/zh/ar/fa),
- * /bookimport (детерминированный EPUB через epub2), /bookexport (проверка и экспорт HTML/Mermaid), /bookhelp.
+ * /bookimport (детерминированный EPUB через epub2), /bookall (полный цикл всех функций),
+ * /bookexport (проверка и экспорт HTML/Mermaid), /bookhelp.
  * Задания отправляются через agent.followup().
  */
 
@@ -20,6 +21,7 @@ import {
   buildBookDeepPrompt,
   buildBookQuizPrompt,
   buildBookTranslatePrompt,
+  buildBookAllPrompt,
 } from './prompts.js';
 import { getTargetLanguage } from './scripts/translate.mjs';
 import { LANGUAGES } from './scripts/languages.mjs';
@@ -116,6 +118,14 @@ export const BOOKTRANSLATE_SPEC = {
   accepted: 'Перевод книги: задание передано ассистенту.\nДальше — пакет translation.md, glossary.md и progress.md.'
 };
 
+export const BOOKALL_SPEC = {
+  name: 'bookall',
+  description: 'Полный цикл одной командой: глубокий разбор, 6 материалов, визуалы, перевод по --lang',
+  input: { hint: '[книга или файл] [→ цель и срок] [--lang en,zh]', attachments: true },
+  usage: 'Запустите полный цикл: /bookall <книга или файл> [→ цель и срок] [--lang en,zh]. Пример: /bookall Думай и богатей → применить идеи за 7 дней. PDF/EPUB можно прикрепить файлом.',
+  accepted: 'Полный цикл: задание передано ассистенту.\nДальше — book-studio/<slug>/full-report.md и все материалы Мастерской.',
+};
+
 export const BOOKIMPORT_SPEC = {
   name: 'bookimport',
   description: 'EPUB → метаданные, оглавление, главы, формулы MathML, SVG-схемы и изображения',
@@ -146,6 +156,20 @@ export function withStudioTools(prompt, kind) {
     '- Скрипт проверит структуру и самодостаточность HTML и создаст рядом <имя>-preview.png и <имя>.pdf. Если он нашёл ошибки — исправь файл и повтори.',
     '- Если Chrome недоступен и экспорт не удался, проверка всё равно выполнится: сообщи об ошибке экспорта в финальном ответе и не выдавай PDF/PNG за созданные.',
     '- В финальном ответе дай ссылки на HTML, PNG-превью и PDF (а для /flashcards — ещё и на CSV).',
+  ].join('\n');
+}
+
+/** Дописать к /bookall инструменты всех генераторов. */
+export function withBookAllTools(prompt) {
+  return prompt + [
+    '',
+    '## Инструменты полного цикла (book-studio)',
+    '- HTML-шаблоны: ' + Object.values(STUDIO_FILES).map(f => join(TEMPLATES_DIR, f)).join(' | ') + '. Проверка и экспорт: node "' + FINALIZE_SCRIPT + '" "book-studio/<slug>/<файл>" --kind <kind>, где kind: mindmap → mindmap.html, comic → comic.html, onepager → onepager.html, flashcards → flashcards.html, weekplan → weekplan.html, quiz → quiz.html. Скрипт создаст PNG/PDF; при ошибке исправь и повтори.',
+    '- Глубокий разбор: node "' + DEEP_SCRIPT + '" new "book-studio/<slug>/deep" --title "<название>" --author "<автор>" --genre nonfiction|fiction; заполни analysis.md, map.md, reading-plan.md, notes/*.md и visuals.md (шаблон ' + join(DEEP_TEMPLATES_DIR, 'visuals.md') + '); затем node "' + DEEP_SCRIPT + '" check "book-studio/<slug>/deep" и node "' + RENDER_MERMAID_SCRIPT + '" "book-studio/<slug>/deep/map.md".',
+    '- Перевод (только если указан --lang или пользователь просит язык): для каждого кода node "' + TRANSLATE_SCRIPT + '" new "book-studio/<slug>/translations/<код>" --target <код> --source auto --title "<название>" --author "<автор>"; заполни translation.md, glossary.md, progress.md по шаблонам ' + TRANSLATE_TEMPLATES_DIR + '; затем node "' + TRANSLATE_SCRIPT + '" check "book-studio/<slug>/translations/<код>".',
+    '- EPUB-источник: см. раздел «Инструменты EPUB (epub2)». Повторный импорт без --force в непустую папку запрещён.',
+    '- Итоговый отчёт: шаблон ' + join(TEMPLATES_DIR, 'full-report.md') + ' → book-studio/<slug>/full-report.md. Также веди book-studio/<slug>/progress-all.md.',
+    '- Все проверки должны быть зелёными. В финале перечисли ключевые файлы и итоговый full-report.md; не дублируй содержимое в чате.',
   ].join('\n');
 }
 
@@ -190,6 +214,20 @@ export function handleBookDeep(invocation) {
   if (!agent || typeof agent.followup !== 'function') return { kind: 'error', text: 'Агент недоступен: не удалось отправить задание.' };
   agent.followup(message);
   return { kind: 'success', text: BOOKDEEP_SPEC.accepted };
+}
+
+/** /bookall — одна команда, запускающая полный цикл всех функций Мастерской. */
+export function handleBookAll(invocation) {
+  if (invocation.signal?.aborted) return { kind: 'error', text: 'Команда отменена.' };
+  const request = trimmed(invocation.rawInput);
+  const attachments = Array.isArray(invocation.attachments) ? invocation.attachments : [];
+  if (request.length === 0 && attachments.length === 0) return { kind: 'error', text: BOOKALL_SPEC.usage };
+  const prompt = withEpubTools(withBookAllTools(buildBookAllPrompt(request, attachments.length)));
+  const message = createCommandMessage(prompt, attachments);
+  const agent = invocation.agent;
+  if (!agent || typeof agent.followup !== 'function') return { kind: 'error', text: 'Агент недоступен: не удалось отправить задание.' };
+  agent.followup(message);
+  return { kind: 'success', text: BOOKALL_SPEC.accepted };
 }
 
 /** /bookimport — прямой локальный разбор EPUB без запроса к модели. */
@@ -369,6 +407,12 @@ export function apply(ctx) {
     description: 'Книжная мастерская: список команд и примеры',
     handler: () => ({ kind: 'success', text: HELP_TEXT }),
   }), 'book-studio: /bookhelp');
+  ctx.effect(() => ctx.commands.register({
+    name: 'bookall',
+    description: BOOKALL_SPEC.description,
+    input: BOOKALL_SPEC.input,
+    handler: (invocation) => handleBookAll(invocation),
+  }), 'book-studio: /bookall');
   ctx.effect(() => ctx.commands.register({
     name: 'bookdeep',
     description: BOOKDEEP_SPEC.description,

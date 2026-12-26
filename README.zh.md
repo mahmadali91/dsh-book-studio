@@ -1,8 +1,8 @@
-# 图书工坊 · Book Studio 3.1
+# 图书工坊 · Book Studio 3.2
 
 [Русский](README.md) · [English](README.en.md) · **中文**
 
-面向 DeepSeek Harness 的通用书籍工具包：思维导图、漫画、一页计划、抽认卡、周计划、测验、可用于 Obsidian 的证据型深度笔记、书籍翻译、带公式/图表/图片的 EPUB 解析和本地导出。无需外部 API 密钥。
+面向 DeepSeek Harness 的通用书籍工具包：思维导图、漫画、一页计划、抽认卡、周计划、测验、可用于 Obsidian 的证据型深度笔记、书籍翻译、带公式/图表/图片的 EPUB 解析和本地导出。无需外部 API 密钥，并可用一条 /bookall 命令启动完整流程。
 
 ## 要求
 
@@ -23,10 +23,11 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 
 必要时重新加载插件或重启 DSH。在消息开头输入命令，并附上书籍文件（PDF、EPUB、FB2、DOCX、TXT、Markdown）。
 
-## 命令 — 11 个
+## 命令 — 12 个
 
 | 命令 | 用途 | 结果 |
 |---|---|---|
+| `/bookall [书名或文件] [→ 目标和期限] [--lang en,zh]` | **一条命令完成全部：** EPUB 导入 → 深度分析 → 视觉材料 → 思维导图、漫画、一页计划、抽认卡、周计划、测验 → 校验与导出 → 报告；按 --lang 翻译 | book-studio/<slug>/full-report.md + progress-all.md + 全部材料 |
 | `/mindmap [书名或文件]` | 思维导图：5–7 个分支，每个有解释、5–6 个论点和例子 | mindmap.html + PNG/PDF |
 | `/comic [书名或情节]` | 用 4–6 格漫画讲述一个关键故事，并分析手法 | comic.html + PNG/PDF |
 | `/onepager <书名> → <目标和期限>` | 一张 A4 纸上的 5–7 个行动步骤和例子 | onepager.html + PNG/PDF |
@@ -38,6 +39,27 @@ dsh plugin --profile desktop add github:mahmadali91/dsh-book-studio
 | `/bookimport <文件.epub> [--out 文件夹] [--force] [--no-gallery]` | 本地确定性解析 EPUB：元数据、目录、章节、MathML 公式、内嵌 SVG 图、图片和图注 | source/metadata.json、toc.json、chapters/*.txt、visuals.json、visuals.html、assets/ |
 | `/bookexport <文件.html | map.md> [选项]` | 校验 HTML 并导出 PNG/PDF；校验 Mermaid 并导出 SVG/PNG（不调用模型） | <name>-preview.png、<name>.pdf 或 map.svg、map.png |
 | `/bookhelp` | 命令说明与示例 | 聊天文本 |
+
+### 一条命令 — 整个流程：/bookall
+
+`/bookall` 是通用命令，在同一个 `book-studio/<slug>/` 项目中启动**所有分析阶段和全部六个生成器**：
+
+1. 确定性 EPUB 导入（如果附加了 EPUB）；
+2. `/bookdeep`：analysis.md、含 Mermaid 的 map.md、notes/、reading-plan.md、visuals.md；
+3. `/mindmap`、`/comic`、`/onepager`、`/flashcards`、`/weekplan`、`/quiz` — 每个都校验并导出 PNG/PDF；
+4. 分析关键公式、图表、表格和插图；
+5. `progress-all.md` 与最终 `full-report.md`（状态、文件、结论）；
+6. 按 `--lang` 的每种语言调用 `/booktranslate`（分章完整翻译）。
+
+示例：
+
+```text
+/bookall 书名
+/bookall книга.epub --lang en,zh
+/bookall книга.epub → 7 天内应用书中思想
+```
+
+未指定目标和期限时，默认采用“7 天内理解本书并应用主要思想”并在材料中明确标注。没有 `--lang`（或明确请求翻译）时，完整翻译不启动，以节省时间与 token；其余功能全部执行。长书会维护 `progress-all.md`，从第一个未完成的阶段继续。`/bookall` 是给助手的任务，会把现有工具依次执行；单独命令仍然可用。
 
 ## 通用流程
 
@@ -68,6 +90,8 @@ book-studio/<slug>/
   flashcards.html + flashcards.csv
   weekplan.html quiz.html
   …-preview.png / ….pdf（每个 HTML 的预览和 PDF）
+  progress-all.md   /bookall 阶段清单
+  full-report.md    /bookall 总报告
   source/          来自 /bookimport：metadata.json、toc.json、chapters/*.txt、
                    visuals.json、visuals.html、assets/images/*、assets/diagrams/*
   deep/analysis.md  map.md  map.svg  map.png  visuals.md  reading-plan.md  notes/*.md
@@ -85,6 +109,8 @@ node scripts/translate.mjs check book-studio/my-book/translations/en
 
 # EPUB → 元数据、目录、章节、MathML 公式、SVG、图片和 visuals.html
 node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
+
+# /bookall 执行完整流程；单独工具仍然可用
 ```
 
 `scaffold.mjs` 可创建 HTML 骨架（用 `--cards cards.json` 或 `--questions questions.json` 导入内容）；`deep.mjs new` 和 `translate.mjs new` 创建 Markdown 包骨架。
