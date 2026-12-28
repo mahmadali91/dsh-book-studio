@@ -36,7 +36,7 @@ const local = {
 async function api(path, body) {
   const init = body === undefined ? { credentials: 'same-origin' } : {
     method: 'POST', credentials: 'same-origin',
-    headers: { 'content-type': 'application/json', 'x-audiobook': '1' },
+    headers: { 'content-type': 'application/json', 'x-audiobook': '1', 'x-audiobook-lang': window.__AUDIOBOOK_LANG__ || 'zh' },
     body: JSON.stringify(body),
   }
   const r = await fetch(path, init)

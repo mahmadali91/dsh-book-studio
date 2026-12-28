@@ -293,6 +293,10 @@ export function createHandler(o) {
       }
 
       const body = await readJson(req)
+      const uiLang = (() => {
+        const code = String(req.headers['x-audiobook-lang'] || 'zh').toLowerCase().split(/[-_]/)[0]
+        return ['ru', 'en', 'zh'].includes(code) ? code : 'zh'
+      })()
       if (path === '/import') {
         if (typeof body.path !== 'string' || !body.path.trim()) return send(res, 400, { error: '请填文档的完整路径' })
         const book = await importDocument(body.path.trim(), { title: typeof body.title === 'string' ? body.title : '' })
@@ -351,7 +355,7 @@ export function createHandler(o) {
       if (path === '/sources/discover') return send(res, 200, { ok: true, found: await discoverSearch(String(body.url || ''), { llm: model() }) })
       if (path === '/asr/install') { ensureAsrModels().catch(() => {}); return send(res, 200, { ok: true }) }
       // 记下、改了内容：先回顺手起的标题，AI 的标题在后台起（几秒后再打开心得本就能看到）
-      const retitle = (id, noteId) => { if (model()) titleNotes(model(), id, [noteId]).catch(() => {}) }
+      const retitle = (id, noteId) => { if (model()) titleNotes(model(), id, [noteId], uiLang).catch(() => {}) }
       if (path === '/note') {
         const note = await addNote(checkId(body.id), body)
         if (note.titleBy === 'auto') retitle(body.id, note.id)
@@ -362,7 +366,7 @@ export function createHandler(o) {
         if (note.titleBy === 'auto') retitle(body.id, note.id)
         return send(res, 200, { ok: true, note })
       }
-      if (path === '/notes/titles') return send(res, 200, { ok: true, notes: await titleNotes(model(), checkId(body.id)) })
+      if (path === '/notes/titles') return send(res, 200, { ok: true, notes: await titleNotes(model(), checkId(body.id), undefined, uiLang) })
       if (path === '/note/delete') { await deleteNote(checkId(body.id), String(body.note || '')); return send(res, 200, { ok: true }) }
       if (path === '/note/polish') return send(res, 200, { ok: true, note: await polishNote(model(), checkId(body.id), String(body.note || '')) })
       if (path === '/notes/send') {
@@ -377,7 +381,7 @@ export function createHandler(o) {
         return send(res, 200, { ok: true, message })
       }
       if (path === '/ask') {
-        const r = await ask(model(), checkId(body.id), { seg: body.seg, question: body.question, spoilers: Boolean(body.spoilers), mode: body.mode === 'notes' ? 'notes' : 'book' })
+        const r = await ask(model(), checkId(body.id), { seg: body.seg, question: body.question, spoilers: Boolean(body.spoilers), mode: body.mode === 'notes' ? 'notes' : 'book', lang: uiLang })
         return send(res, 200, { ok: true, ...r })
       }
       if (path === '/chat/clear') { await clearChat(checkId(body.id)); return send(res, 200, { ok: true }) }
@@ -386,9 +390,9 @@ export function createHandler(o) {
         if (!SERVER_ENGINES.includes(engine)) return send(res, 400, { error: '不认识的朗读方式' })
         return serveAudio(req, res, await o.speech.say(String(body.text || ''), engine, String(body.voice || '')))
       }
-      if (path === '/review') return send(res, 200, { ok: true, review: await writeReview(model(), checkId(body.id)) })
+      if (path === '/review') return send(res, 200, { ok: true, review: await writeReview(model(), checkId(body.id), uiLang) })
       if (path === '/review/delete') { await deleteReview(checkId(body.id), String(body.review || '')); return send(res, 200, { ok: true }) }
-      if (path === '/reflect') return send(res, 200, { ok: true, ...(await reflect(model(), { days: Number(body.days) || 0 })) })
+      if (path === '/reflect') return send(res, 200, { ok: true, ...(await reflect(model(), { days: Number(body.days) || 0, lang: uiLang })) })
       if (path === '/edge/install') return send(res, 200, { ok: true, ...(await installEdge()) })
       // 本机 Ming：后台下载安装（约 2 GB，已有 dsh-her / 听懂 装好的直接可用）；进度看 /status 的 ming.installing
       if (path === '/ming/install') { startMingInstall(); return send(res, 200, { ok: true, ming: mingStatus() }) }

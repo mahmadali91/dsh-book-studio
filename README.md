@@ -1,9 +1,9 @@
-# Книжная мастерская · Book Studio 4.2.0
+# Книжная мастерская · Book Studio 4.2.1
 
 [![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e)](https://www.npmjs.com/package/dsh-book-studio)
 [![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square)](https://github.com/mahmadali91/dsh-book-studio/blob/main/LICENSE)
-[![tests: 72 passed](https://img.shields.io/badge/tests-72%20passed-0f766e?style=flat-square)](#разработка-и-тесты)
-[![DeepSeek Harness](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)](https://www.npmjs.com/package/dsh-book-studio)
+[![tests: 74 passed](https://img.shields.io/badge/tests-74%20passed-0f766e?style=flat-square)](#разработка-и-тесты)
+[![DeepSeek Harness](https://img.shields.io/badge/DSH-0.4.0--rc.1-172a33?style=flat-square)](https://www.npmjs.com/package/dsh-book-studio)
 
 **Русский** · [English](README.en.md) · [中文](README.zh.md)
 
@@ -34,7 +34,7 @@ Book Studio 4.2 подбирает оформление под книгу. **chi
 
 Внешние ссылки «Искать в других местах» по умолчанию универсальны: Google, Bing, DuckDuckGo, Yandex, Brave Search, Baidu, Google Books, Open Library, WorldCat, Goodreads, Internet Archive, Project Gutenberg, Wikisource, Douban Books и WeRead. Список можно изменить в «Управлении адресами поиска». Open Library — это каталог-навигатор: по нему можно найти издание и открыть его страницу, но не скачать книгу напрямую. Для скачивания остаются Project Gutenberg, Internet Archive, Standard Ebooks и многоязычная Wikisource.
 
-Книги, прогресс, заметки и настройки аудиомодуля хранятся в `~/.dsh/dsh-audiobook`. Edge-озвучка отправляет текст в Microsoft, API-голоса — выбранному провайдеру; браузерный TTS, Kokoro и Ming работают локально. Команды, шаблоны и экспорт Книжной мастерской не изменились. Параметры `ffmpeg`, `threads`, `workers`, `provider`, `model`, `edge` по-прежнему можно задать в `config` плагина. Интерфейс аудиомодуля следует языку, выбранному в DSH: русский, английский или китайский (для остальных языков — английский). Исходники адаптированы в `vendor/dsh-audiobook` и распространяются на условиях MIT © 2026 AIcivilization — см. [сторонние компоненты](docs/THIRD-PARTY.md).
+Книги, прогресс, заметки и настройки аудиомодуля хранятся в `~/.dsh/dsh-audiobook`. Edge-озвучка отправляет текст в Microsoft, API-голоса — выбранному провайдеру; браузерный TTS, Kokoro и Ming работают локально. Команды, шаблоны и экспорт Книжной мастерской не изменились. Параметры `ffmpeg`, `threads`, `workers`, `provider`, `model`, `edge` по-прежнему можно задать в `config` плагина. Интерфейс аудиомодуля следует языку, выбранному в DSH: русский, английский или китайский (для остальных языков — английский). Ответы AI в обсуждении книги, заголовки заметок, рецензии и обзоры заметок тоже используют выбранный язык. Исходники адаптированы в `vendor/dsh-audiobook` и распространяются на условиях MIT © 2026 AIcivilization — см. [сторонние компоненты](docs/THIRD-PARTY.md).
 
 ## Галерея
 
@@ -64,7 +64,7 @@ Book Studio 4.2 подбирает оформление под книгу. **chi
 
 ## Требования
 
-- DeepSeek Harness (проверено на 0.3.0-rc.5).
+- DeepSeek Harness (проверено на 0.4.0-rc.1).
 - Node.js 22+ для /bookexport, /bookdeep, /bookimport и /booktranslate (нужен встроенный WebSocket).
 - Google Chrome/Chromium только для PNG/PDF и рендера Mermaid. Путь можно задать через BOOK_STUDIO_CHROME.
 - Интернет нужен только обычной модели DSH для выполнения задания. Все скрипты плагина работают локально.
@@ -236,7 +236,7 @@ node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
 
 ```bash
 cd plugins/dsh-book-studio
-node --test tests/*.test.mjs      # 72 теста
+node --test tests/*.test.mjs      # 74 теста
 ```
 
 Структура пакета: index.js (команды, обработчики и запуск аудиомодуля), prompts.js (задания), client.js (адаптированный UI dsh-audiobook), scripts/ (finalize, scaffold, deep, translate, epub-import, render-mermaid, languages), templates/ (HTML и Markdown), vendor/mermaid/ (mermaid.min.js 13.0.0, MIT), docs/ (включая THIRD-PARTY.md), tests/.

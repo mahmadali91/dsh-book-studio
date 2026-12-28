@@ -1,7 +1,7 @@
 {
   "name": "dsh-book-studio",
-  "version": "4.2.0",
-  "description": "Book Studio 4.2 — books + audiobooks inside DeepSeek Harness: genre-themed book materials, localized audiobook reader (ru/en/zh), global web search links (Google, Bing, DuckDuckGo, Yandex, Brave, Baidu and more), multilingual Wikisource (17 languages), Project Gutenberg, Internet Archive, Standard Ebooks, Open Library discovery catalog, OPDS, MP3 export with subtitles, notes and AI.",
+  "version": "4.2.1",
+  "description": "Book Studio 4.2.1 — books + audiobooks inside DeepSeek Harness: genre-themed book materials, localized audiobook reader (ru/en/zh), global web search links (Google, Bing, DuckDuckGo, Yandex, Brave, Baidu and more), multilingual Wikisource (17 languages), Project Gutenberg, Internet Archive, Standard Ebooks, Open Library discovery catalog, OPDS, MP3 export with subtitles, notes and AI.",
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -32,7 +32,7 @@
     "prepublishOnly": "node --test tests/*.test.mjs"
   },
   "engines": {
-    "dsh": "^0.3.0-rc.5",
+    "dsh": "^0.4.0-rc.1",
     "node": ">=22"
   },
   "dsh": {

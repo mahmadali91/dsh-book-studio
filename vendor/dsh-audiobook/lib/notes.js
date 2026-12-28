@@ -33,6 +33,12 @@ function serial(key, fn) {
 
 function bad(msg, status = 400) { return Object.assign(new Error(msg), { status }) }
 
+/** Human-readable target language for model instructions (ru/en/zh UI). */
+export function promptLanguage(lang = 'zh') {
+  const code = String(lang || 'zh').toLowerCase().split(/[-_]/)[0]
+  return code === 'ru' ? '俄语' : code === 'en' ? '英语' : '中文'
+}
+
 const notesPath = id => join(bookDir(checkId(id)), 'notes.json')
 const chatPath = id => join(bookDir(checkId(id)), 'chat.json')
 
@@ -67,11 +73,13 @@ export function quickTitle(text) {
 const TITLE = `给读书心得起标题：4 到 12 个字，简单明确，说出这条心得的核心意思（谁、什么、怎么看），用用户自己的视角。
 不要书名号，不要「关于」「心得」「感想」这类空词，不要标点结尾。`
 
+const titleSystem = (lang = 'zh') => `${TITLE}\n请用${promptLanguage(lang)}写标题，保持简短自然。`
+
 /** 让模型给一批心得起标题（一次请求）；拿不到的返回空字符串 */
-async function aiTitles(llm, book, list) {
+async function aiTitles(llm, book, list, lang = 'zh') {
   if (!llm || !list.length) return list.map(() => '')
   const out = String(await llm.complete({
-    system: `${TITLE}\n用户会给几条心得，按顺序编号。只输出 JSON：{"titles":["标题1","标题2",…]}，条数和顺序与心得一致。`,
+    system: `${titleSystem(lang)}\n用户会给几条心得，按顺序编号。只输出 JSON：{"titles":["标题1","标题2",…]}，条数和顺序与心得一致。`,
     user: `书：《${book.title}》\n${list.map((n, k) => `${k + 1}. [${n.chapter}] ${n.polished || n.text}`).join('\n').slice(0, 12000)}`,
     maxTokens: 800,
   }))
@@ -85,13 +93,13 @@ async function aiTitles(llm, book, list) {
  * @param {string[]} [only] 只处理这几条
  * @returns 更新后的心得列表
  */
-export async function titleNotes(llm, id, only) {
+export async function titleNotes(llm, id, only, lang = 'zh') {
   if (!llm) return (await getNotes(id)).notes
   const book = await getBook(id)
   const { notes } = await getNotes(id)
   const todo = notes.filter(n => n.titleBy !== 'ai' && n.titleBy !== 'user' && (!only || only.includes(n.id))).slice(0, 30)
   if (!todo.length) return notes
-  const titles = await aiTitles(llm, book, todo)
+  const titles = await aiTitles(llm, book, todo, lang)
   return mutate(id, (j) => {
     todo.forEach((t, k) => {
       const n = j.notes.find(x => x.id === t.id)
@@ -171,7 +179,7 @@ export function deleteNote(id, noteId) {
 
 const POLISH = `你帮用户整理口述的读书心得。用户是用语音说的，可能有口头语（嗯、那个、就是说）、重复、语序乱、识别错的同音字。
 只做这些：去掉口头语和重复、理顺语序、改正明显的同音错字、加上合适的标点。
-不要改变用户的观点和意思，不要增加用户没说的内容，不要评价，不要加标题。保持第一人称。只输出整理后的文字。`
+不要改变用户的观点和意思，不要增加用户没说的内容，不要评价，不要加标题。保持第一人称和用户原话的语言，不要翻译。只输出整理后的文字。`
 
 /** AI 整理一条心得（原话保留，整理版另存） */
 export async function polishNote(llm, id, noteId) {
@@ -255,10 +263,10 @@ export function contextText(book, segs, seg, limit = 9000) {
   return { chapter: chs[k] ? chs[k].title : '', prevChapter: k > 0 ? chs[k - 1].title : '', prev, body: body.replace(/^\n+/, '') }
 }
 
-function askSystem(spoilers) {
+function askSystem(spoilers, lang = 'zh') {
   return `你是用户的读书伙伴，正陪用户听一本书。用户会问刚听到的内容、人物、情节、词语典故，或者和你讨论感想。
 回答要求：
-- 用口语化的中文，简洁，像朋友聊天；用户可能是在听，回答会被读出来，少用列表和符号，一般不超过 300 字
+- 用口语化的${promptLanguage(lang)}，简洁，像朋友聊天；用户可能是在听，回答会被读出来，少用列表和符号，一般不超过 300 字
 - 优先依据给你的原文回答；原文里没有的，可以用你知道的背景知识，但要说明
 ${spoilers
     ? '- 用户允许剧透：可以讲后面的情节'
@@ -269,7 +277,7 @@ ${spoilers
  * 问 AI（围绕正在听的位置；mode=notes 时围绕用户这本书的心得聊）
  * @returns {Promise<{ answer: string, messages: object[] }>}
  */
-export async function ask(llm, id, { seg, question, spoilers = false, mode = 'book' }) {
+export async function ask(llm, id, { seg, question, spoilers = false, mode = 'book', lang = 'zh' }) {
   if (!llm) throw bad('没有可用的模型：请在 DSH 里选一个默认模型')
   const q = String(question || '').trim().slice(0, 2000)
   if (!q) throw bad('问题是空的')
@@ -288,7 +296,7 @@ export async function ask(llm, id, { seg, question, spoilers = false, mode = 'bo
   }
   const talk = history.length ? `\n【之前的讨论】\n${history.map(m => `${m.role === 'user' ? '用户' : '你'}：${m.text}`).join('\n')}\n` : ''
   const answer = String(await llm.complete({
-    system: askSystem(spoilers) + (mode === 'notes' ? '\n- 这次围绕用户自己的读书心得聊：可以回应、追问、对比前后想法的变化，帮用户想得更深，不要只是夸' : ''),
+    system: askSystem(spoilers, lang) + (mode === 'notes' ? '\n- 这次围绕用户自己的读书心得聊：可以回应、追问、对比前后想法的变化，帮用户想得更深，不要只是夸' : ''),
     user: `${material}${talk}\n用户：${q}`,
     maxTokens: 1500,
   })).trim()
@@ -300,7 +308,7 @@ export async function ask(llm, id, { seg, question, spoilers = false, mode = 'bo
 // ———————————————————— 读后感、跨书回顾 ————————————————————
 
 /** AI 按用户的心得写读后感：观点都来自用户，AI 只组织成文 */
-export async function writeReview(llm, id) {
+export async function writeReview(llm, id, lang = 'zh') {
   if (!llm) throw bad('没有可用的模型：请在 DSH 里选一个默认模型')
   const book = await getBook(id)
   if (!book) throw bad('没有这本书', 404)
@@ -310,6 +318,7 @@ export async function writeReview(llm, id) {
     system: `根据用户的读书心得，替用户写一篇读后感。
 - 观点、感受全部来自用户的心得，不要编造用户没表达过的看法，也不要编造用户的经历和动作（比如「我几次合上书」）；可以补充必要的情节背景，让文章读得通
 - 第一人称，自然朴实，800 字左右；可以引用心得里摘的原文
+- 全文用${promptLanguage(lang)}写，包括第一行标题
 - 只输出读后感正文，第一行是标题`,
     user: `书：《${book.title}》${book.author ? `，${book.author}` : ''}\n\n用户的心得（按阅读顺序）：\n${notes.sort((a, b) => a.seg - b.seg).map(n => `- [${n.chapter}] 摘句「${n.quote}」：${n.polished || n.text}`).join('\n').slice(0, 12000)}`,
     maxTokens: 3000,
@@ -325,7 +334,7 @@ export function deleteReview(id, reviewId) {
 }
 
 /** 跨书回顾：最近一段时间各本书的心得，AI 帮你回顾 */
-export async function reflect(llm, { days = 30 } = {}) {
+export async function reflect(llm, { days = 30, lang = 'zh' } = {}) {
   if (!llm) throw bad('没有可用的模型：请在 DSH 里选一个默认模型')
   const since = days > 0 ? Date.now() - days * 86400e3 : 0
   const notes = await allNotes({ since })
@@ -336,7 +345,7 @@ export async function reflect(llm, { days = 30 } = {}) {
     byBook.get(n.bookTitle).push(n)
   }
   const text = String(await llm.complete({
-    system: `你帮用户回顾一段时间的读书心得。用口语化的中文，600 字以内：
+    system: `你帮用户回顾一段时间的读书心得。用口语化的${promptLanguage(lang)}，600 字以内：
 - 这段时间读了什么、最打动用户的是什么（引用用户自己的话）
 - 不同书之间用户的想法有没有呼应或变化
 - 最后提一两个值得继续想的问题

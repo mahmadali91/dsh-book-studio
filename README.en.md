@@ -1,6 +1,6 @@
-# Book Studio · dsh-book-studio 4.2.0
+# Book Studio · dsh-book-studio 4.2.1
 
-![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 72 passed](https://img.shields.io/badge/tests-72%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
+![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 74 passed](https://img.shields.io/badge/tests-74%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.4.0--rc.1-172a33?style=flat-square)
 
 [Русский](README.md) · **English** · [中文](README.zh.md)
 
@@ -30,7 +30,7 @@ Book Studio 4.2 embeds the complete **dsh-audiobook 0.8.1** feature set (MIT, by
 
 The default “Search elsewhere” links are universal: Google, Bing, DuckDuckGo, Yandex, Brave Search, Baidu, Google Books, Open Library, WorldCat, Goodreads, Internet Archive, Project Gutenberg, Wikisource, Douban Books and WeRead. Edit them in Manage search sources. Open Library is a discovery catalog: it opens an edition page and is not a direct download source. Full-text downloads come from Project Gutenberg, Internet Archive, Standard Ebooks and multilingual Wikisource.
 
-Books, progress, notes and audiobook settings live in `~/.dsh/dsh-audiobook`. Edge speech sends text to Microsoft and API voices send it to the chosen provider; browser TTS, Kokoro and Ming stay local. Existing Book Studio commands, templates and export are unchanged. `ffmpeg`, `threads`, `workers`, `provider`, `model` and `edge` can still be set in the plugin `config`. The audiobook interface follows the language selected in DSH: Russian, English or Chinese (other languages fall back to English). Its sources are adapted in `vendor/dsh-audiobook` under MIT © 2026 AIcivilization — see [third-party components](docs/THIRD-PARTY.md).
+Books, progress, notes and audiobook settings live in `~/.dsh/dsh-audiobook`. Edge speech sends text to Microsoft and API voices send it to the chosen provider; browser TTS, Kokoro and Ming stay local. Existing Book Studio commands, templates and export are unchanged. `ffmpeg`, `threads`, `workers`, `provider`, `model` and `edge` can still be set in the plugin `config`. The audiobook interface follows the language selected in DSH: Russian, English or Chinese (other languages fall back to English). AI answers about the book, note titles, reviews and note recaps use the same language too. Its sources are adapted in `vendor/dsh-audiobook` under MIT © 2026 AIcivilization — see [third-party components](docs/THIRD-PARTY.md).
 
 ## Screenshot
 
@@ -40,7 +40,7 @@ Books, progress, notes and audiobook settings live in `~/.dsh/dsh-audiobook`. Ed
 
 ## Requirements
 
-- DeepSeek Harness (tested with 0.3.0-rc.5).
+- DeepSeek Harness (tested with 0.4.0-rc.1).
 - Node.js 22+ for export, /bookdeep, /bookimport and /booktranslate (built-in WebSocket).
 - Google Chrome/Chromium for PNG/PDF and Mermaid rendering; set BOOK_STUDIO_CHROME to override its path.
 - The normal DSH model handles the chosen task. The bundled scripts are local.
@@ -180,7 +180,7 @@ Non-fiction: thesis → evidence → frameworks → critique. Fiction: character
 
 ```bash
 cd plugins/dsh-book-studio
-node --test tests/*.test.mjs      # 72 tests
+node --test tests/*.test.mjs      # 74 tests
 ```
 
 Files: index.js (commands and audiobook host integration), prompts.js (tasks), client.js (adapted dsh-audiobook UI), scripts/ (finalize, scaffold, deep, translate, epub-import, render-mermaid, languages), templates/ (HTML and Markdown), vendor/mermaid/ (MIT, Mermaid 13.0.0), docs/, tests/. License: MIT, see LICENSE and docs/THIRD-PARTY.md.

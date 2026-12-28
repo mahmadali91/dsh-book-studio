@@ -52,6 +52,43 @@ test('Book Studio host apply starts the full vendored audiobook plugin when the 
   assert.throws(() => apply(realish), sentinel, 'upstream apply is invoked from our apply');
 });
 
+test('manifest declares compatibility with the running DSH 0.4 line everywhere', async () => {
+  const pkg = JSON.parse(await read('package.json'));
+  const lock = JSON.parse(await read('package-lock.json'));
+  assert.equal(pkg.version, '4.2.1');
+  assert.equal(pkg.engines.dsh, '^0.4.0-rc.1');
+  assert.equal(lock.version, '4.2.1');
+  assert.equal(lock.packages[''].version, '4.2.1');
+  assert.equal(lock.packages[''].engines.dsh, '^0.4.0-rc.1');
+  for (const name of ['README.md', 'README.en.md', 'README.zh.md']) {
+    const text = await read(name);
+    assert.match(text, /4\.2\.1/);
+    assert.match(text, /0\.4\.0-rc\.1/);
+    assert.ok(!/0\.3\.0-rc\.5/.test(text), name + ' must not claim the old DSH test baseline');
+  }
+});
+
+test('AI notes and discussions follow the UI language end to end', async () => {
+  const { promptLanguage } = await import('../vendor/dsh-audiobook/lib/notes.js');
+  assert.equal(promptLanguage('ru-RU'), '俄语');
+  assert.equal(promptLanguage('en'), '英语');
+  assert.equal(promptLanguage('zh-CN'), '中文');
+  assert.equal(promptLanguage(undefined), '中文');
+  const notes = await read('vendor/dsh-audiobook/lib/notes.js');
+  assert.match(notes, /askSystem\(spoilers, lang\)/);
+  assert.match(notes, /writeReview\(llm, id, lang = 'zh'\)/);
+  assert.match(notes, /reflect\(llm, \{ days = 30, lang = 'zh' \} = \{\}\)/);
+  assert.match(notes, /titleNotes\(llm, id, only, lang = 'zh'\)/);
+  assert.match(notes, /保持第一人称和用户原话的语言，不要翻译/);
+  const panel = await read('vendor/dsh-audiobook/web/panel.js');
+  assert.match(panel, /'x-audiobook-lang': window\.__AUDIOBOOK_LANG__/);
+  const server = await read('vendor/dsh-audiobook/lib/server.js');
+  assert.match(server, /req\.headers\['x-audiobook-lang'\]/);
+  assert.match(server, /ask\(model\(\), checkId\(body\.id\), \{[^\n]*lang: uiLang/);
+  assert.match(server, /writeReview\(model\(\), checkId\(body\.id\), uiLang\)/);
+  assert.match(server, /reflect\(model\(\), \{ days: Number\(body\.days\) \|\| 0, lang: uiLang \}\)/);
+});
+
 test('embedded audiobook UI uses the Book Studio module id, keeps audiobook endpoints, and carries MIT attribution', async () => {
   const client = await read('client.js');
   assert.match(client, /window\.__ModuleLoader__\.load\(\{\s*id: 'dsh-book-studio'/);

@@ -1,6 +1,6 @@
-# 图书工坊 · Book Studio 4.2.0
+# 图书工坊 · Book Studio 4.2.1
 
-![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 72 passed](https://img.shields.io/badge/tests-72%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-172a33?style=flat-square)
+![npm version](https://img.shields.io/npm/v/dsh-book-studio?style=flat-square&color=0f766e) ![license: MIT](https://img.shields.io/badge/license-MIT-c9952e?style=flat-square) ![tests: 74 passed](https://img.shields.io/badge/tests-74%20passed-0f766e?style=flat-square) ![DSH](https://img.shields.io/badge/DSH-0.4.0--rc.1-172a33?style=flat-square)
 
 [Русский](README.md) · [English](README.en.md) · **中文**
 
@@ -30,7 +30,7 @@ Book Studio 4.2 已内置 **dsh-audiobook 0.8.1** 的全部功能（MIT，作者
 
 “去别处搜”的默认外部链接已全球化：Google、Bing、DuckDuckGo、Yandex、Brave Search、百度、Google Books、Open Library、WorldCat、Goodreads、Internet Archive、Project Gutenberg、Wikisource、豆瓣读书和微信读书，均可在“管理搜索地址”中修改。Open Library 是发现书目用的目录，可打开版本页面但不直接下载；全文下载来自 Project Gutenberg、Internet Archive、Standard Ebooks 和多语言 Wikisource。
 
-书籍、进度、心得与有声书设置保存在 `~/.dsh/dsh-audiobook`。Edge 朗读会把文字发送到 Microsoft，API 语音会把文字发给你选择的提供商；浏览器朗读、Kokoro 和 Ming 在本机运行。Book Studio 原有的命令、模板与导出保持不变。`ffmpeg`、`threads`、`workers`、`provider`、`model`、`edge` 等配置仍可写在插件 `config` 中。有声书界面跟随 DSH 所选语言：俄语、英语或中文（其他语言回退为英语）。源码改编后位于 `vendor/dsh-audiobook`，采用 MIT © 2026 AIcivilization 许可，详见[第三方组件](docs/THIRD-PARTY.md)。
+书籍、进度、心得与有声书设置保存在 `~/.dsh/dsh-audiobook`。Edge 朗读会把文字发送到 Microsoft，API 语音会把文字发给你选择的提供商；浏览器朗读、Kokoro 和 Ming 在本机运行。Book Studio 原有的命令、模板与导出保持不变。`ffmpeg`、`threads`、`workers`、`provider`、`model`、`edge` 等配置仍可写在插件 `config` 中。有声书界面跟随 DSH 所选语言：俄语、英语或中文（其他语言回退为英语）。AI 的书籍讨论、心得标题、读后感和笔记回顾也使用同一语言。源码改编后位于 `vendor/dsh-audiobook`，采用 MIT © 2026 AIcivilization 许可，详见[第三方组件](docs/THIRD-PARTY.md)。
 
 ## 截图
 
@@ -40,7 +40,7 @@ Book Studio 4.2 已内置 **dsh-audiobook 0.8.1** 的全部功能（MIT，作者
 
 ## 要求
 
-- DeepSeek Harness（在 0.3.0-rc.5 上测试）。
+- DeepSeek Harness（在 0.4.0-rc.1 上测试）。
 - Node.js 22+（用于 /bookexport、/bookdeep、/bookimport、/booktranslate；需要内置 WebSocket）。
 - Google Chrome/Chromium 用于 PNG/PDF 和 Mermaid 渲染；可用 BOOK_STUDIO_CHROME 指定浏览器路径。
 - 任务由 DSH 模型完成；插件自带脚本在本地运行。
@@ -180,7 +180,7 @@ node scripts/epub-import.mjs book.epub --out book-studio/my-book/source
 
 ```bash
 cd plugins/dsh-book-studio
-node --test tests/*.test.mjs      # 72 个测试
+node --test tests/*.test.mjs      # 74 个测试
 ```
 
 文件：index.js（命令与有声书宿主集成）、prompts.js（任务说明）、client.js（改编自 dsh-audiobook 的界面）、scripts/（finalize、scaffold、deep、translate、epub-import、render-mermaid、languages）、templates/、vendor/mermaid/（MIT，Mermaid 13.0.0）、docs/、tests/。许可证：MIT，见 LICENSE 与 docs/THIRD-PARTY.md。
